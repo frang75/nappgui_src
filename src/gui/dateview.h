@@ -5,6 +5,7 @@
  * https://www.nappgui.com/en/legal/license.html
  *
  * File: dateview.h
+ * https://www.nappgui.com/en/gui/dateview.html
  *
  */
 

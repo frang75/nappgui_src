@@ -273,9 +273,11 @@ uint32_t unicode_convers_n(const char_t *from_str, char_t *to_str, const unicode
     codepoint = i_func_codepoint_from_str[from](from_str, &num_bytes_src);
     while (codepoint != 0)
     {
-        uint32_t num_bytes_dest = i_func_codepoint_to_str[to](codepoint, to_str);
+        uint32_t num_bytes_dest = i_func_codepoint_bytes[to](codepoint);
         if (byte_count + num_bytes_dest + null_size <= osize)
         {
+            uint32_t num_bytes_written = i_func_codepoint_to_str[to](codepoint, to_str);
+            cassert_unref(num_bytes_written == num_bytes_dest, num_bytes_written);
             from_str += num_bytes_src;
             to_str += num_bytes_dest;
             byte_count += num_bytes_dest;

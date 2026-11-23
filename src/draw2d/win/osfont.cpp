@@ -311,7 +311,7 @@ String *osfont_family_name(const OSFont *font)
     hfont = (HFONT)osfont_native(font);
     if (GetObject(hfont, sizeof(LOGFONT), &lf) == sizeof(LOGFONT))
     {
-        char_t faceName[LF_FACESIZE];
+        char_t faceName[LF_FACESIZE * 4];
         unicode_convers(cast_const(lf.lfFaceName, char_t), faceName, ekUTF16, ekUTF8, sizeof(faceName));
         return str_c(faceName);
     }
@@ -579,7 +579,7 @@ static int CALLBACK i_exists_font(const LOGFONT *lpelf, const TEXTMETRIC *lpntm,
     unref(lpntm);
     if (lpelf->lfFaceName[0] != '@')
     {
-        char_t faceName[LF_FACESIZE];
+        char_t faceName[LF_FACESIZE * 4];
         unicode_convers(cast_const(lpelf->lfFaceName, char_t), faceName, ekUTF16, ekUTF8, sizeof(faceName));
         if (str_equ_c(faceName, font_callback->font_family) == TRUE)
         {
@@ -636,7 +636,7 @@ static int CALLBACK i_font_families(const LOGFONT *lpelf, const TEXTMETRIC *lpnt
     {
         if (font_callback->only_monospace == FALSE || lpelf->lfPitchAndFamily & FIXED_PITCH)
         {
-            char_t faceName[LF_FACESIZE];
+            char_t faceName[LF_FACESIZE * 4];
             String *font_family = NULL;
             unicode_convers(cast_const(lpelf->lfFaceName, char_t), faceName, ekUTF16, ekUTF8, sizeof(faceName));
             font_family = str_c(faceName);

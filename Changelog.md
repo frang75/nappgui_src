@@ -42,6 +42,7 @@
 - Issues in `hfile_dir_sync()`. [Commit](https://github.com/frang75/nappgui_src/commit/4a23a88c3c65f451cc11a1efaf324b1cae07ccb1).
 - Issue in `label_trim()` with `ekELLIPNONE`. [Commit](https://github.com/frang75/nappgui_src/commit/7865f5347dab73d1d3bf0faa301697657fd9ab21).
 - Data binding in TableView, ComboBox, ListBox. [Commit]().
+- Buffer overflow in `unicode_convers()` with CJK font names in Win32. [Issue](https://github.com/frang75/nappgui_src/issues/309). [Commit]().
 
 ### Build System
 
