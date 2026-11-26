@@ -661,7 +661,8 @@ static void i_OnDraw(TData *data, Event *e)
                 y = head_height + strow * data->row_height;
                 for (i = strow; i < edrow; ++i)
                 {
-                    drawctrl_line(p->ctx, (int32_t)stx, (int32_t)y, (int32_t)xmax, (int32_t)y);
+                    if (i > 0 || data->head_visible == TRUE)
+                        drawctrl_line(p->ctx, (int32_t)stx, (int32_t)y, (int32_t)xmax, (int32_t)y);
                     y += data->row_height;
                 }
 

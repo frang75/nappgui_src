@@ -518,7 +518,15 @@ void osedit_frame(OSEdit *edit, const real32_t x, const real32_t y, const real32
 {
     _oscontrol_set_frame(cast(edit, OSControl), x, y, width, height);
     if (edit->tview != NULL)
+    {
+        GtkRequisition size;
+        gint tview_width, tview_height;
         gtk_widget_set_size_request(edit->tview, (gint)width, (gint)height);
+        gtk_widget_get_preferred_size(edit->control.widget, &size, NULL);
+        tview_width = (gint)width - (size.width - (gint)width);
+        tview_height = (gint)height - (size.height - (gint)height);
+        gtk_widget_set_size_request(edit->tview, tview_width, tview_height);
+    }
 }
 
 /*---------------------------------------------------------------------------*/

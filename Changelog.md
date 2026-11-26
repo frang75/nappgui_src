@@ -14,18 +14,18 @@
 - `stm_token_octal()`. [Commit](https://github.com/frang75/nappgui_src/commit/4a23a88c3c65f451cc11a1efaf324b1cae07ccb1).
 - `regex_search()`. [Doc](https://www.nappgui.com/en/core/regex.html#h2). [Commit](https://github.com/frang75/nappgui_src/commit/4a23a88c3c65f451cc11a1efaf324b1cae07ccb1).
 - `gui_accent_color()`. [Commit](https://github.com/frang75/nappgui_src/commit/7865f5347dab73d1d3bf0faa301697657fd9ab21).
-- DateView control. [Doc](https://www.nappgui.com/en/gui/dateview.html). [Commit]().
+- DateView control. [Doc](https://www.nappgui.com/en/gui/dateview.html). [Commit](https://github.com/frang75/nappgui_src/commit/8b5a915826474575dfec22675dcbc240d7fe0fa3).
     - `layout_dateview()`.
     - `layout_get_dateview()`.
     - `cell_dateview()`.
     - `guicontrol_dateview()`.
     - New type: `DateView`.
     - New event: `EvDate`.
-- Locale calendar settings. [Doc](https://www.nappgui.com/en/osbs/btime.html). [Commit]().
+- Locale calendar settings. [Doc](https://www.nappgui.com/en/osbs/btime.html). [Commit](https://github.com/frang75/nappgui_src/commit/8b5a915826474575dfec22675dcbc240d7fe0fa3).
     - `btime_first_wday()`.
     - `btime_month_name()`.
     - `btime_wday_name()`.
-- Date functions. [Doc](https://www.nappgui.com/en/core/date.html). [Commit]().
+- Date functions. [Doc](https://www.nappgui.com/en/core/date.html). [Commit](https://github.com/frang75/nappgui_src/commit/8b5a915826474575dfec22675dcbc240d7fe0fa3).
     - `date_is_leap()`
     - `date_month_days()`
     - `date_to_days()`
@@ -41,8 +41,10 @@
 - Issues when processing tokens in `stm_read_token()` (escape sequences, numbers, eof, `unicode_is*()`). [Commit](https://github.com/frang75/nappgui_src/commit/4a23a88c3c65f451cc11a1efaf324b1cae07ccb1).
 - Issues in `hfile_dir_sync()`. [Commit](https://github.com/frang75/nappgui_src/commit/4a23a88c3c65f451cc11a1efaf324b1cae07ccb1).
 - Issue in `label_trim()` with `ekELLIPNONE`. [Commit](https://github.com/frang75/nappgui_src/commit/7865f5347dab73d1d3bf0faa301697657fd9ab21).
-- Data binding in TableView, ComboBox, ListBox. [Commit]().
-- Buffer overflow in `unicode_convers()` with CJK font names in Win32. [Issue](https://github.com/frang75/nappgui_src/issues/309). [Commit]().
+- Data binding in TableView, ComboBox, ListBox. [Commit](https://github.com/frang75/nappgui_src/commit/8b5a915826474575dfec22675dcbc240d7fe0fa3).
+- Buffer overflow in `unicode_convers()` with CJK font names in Win32. [Issue](https://github.com/frang75/nappgui_src/issues/309). [Commit](https://github.com/frang75/nappgui_src/commit/67d0b470085fc1222d83b26b332004d02b1ad199).
+- TableView without header draws an extra grid line at the top. [Issue](https://github.com/frang75/nappgui_src/issues/299). [Commit]().
+- ListBox item text not centered with images after `listbox_font()`. [Issue](https://github.com/frang75/nappgui_src/issues/296). [Commit]().
 
 ### Build System
 

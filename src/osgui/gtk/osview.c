@@ -852,14 +852,18 @@ void osview_frame(OSView *view, const real32_t x, const real32_t y, const real32
 {
     cassert_no_null(view);
     _oscontrol_set_frame(cast(view, OSControl), x, y, width, height);
-    if (view->control.widget != view->darea)
-    {
-        cassert(GTK_IS_FRAME(view->control.widget) == TRUE);
-        gtk_widget_set_size_request(view->darea, (gint)width, (gint)height);
-    }
-
     view->clip_width = width;
     view->clip_height = height;
+    if (view->control.widget != view->darea)
+    {
+        GtkRequisition size;
+        cassert(GTK_IS_FRAME(view->control.widget) == TRUE);
+        gtk_widget_set_size_request(view->darea, (gint)width, (gint)height);
+        gtk_widget_get_preferred_size(view->control.widget, &size, NULL);
+        view->clip_width = width - ((real32_t)size.width - width);
+        view->clip_height = height - ((real32_t)size.height - height);
+        gtk_widget_set_size_request(view->darea, (gint)view->clip_width, (gint)view->clip_height);
+    }
 
     if (view->scroll != NULL)
         _osscrolls_control_size(view->scroll, (uint32_t)width, (uint32_t)height);

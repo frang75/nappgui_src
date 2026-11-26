@@ -124,6 +124,7 @@ static const uint32_t i_LEFT_PADDING = 4;
 static const uint32_t i_RIGHT_PADDING = 4;
 static const uint32_t i_BOTTOM_PADDING = 4;
 static const uint32_t i_HORIZONTAL_SCROLL = 10;
+static const uint32_t i_MAX_IMAGE_GAP = 8;
 
 /*---------------------------------------------------------------------------*/
 
@@ -137,6 +138,18 @@ static LData *i_create_data(void)
     data->check_width = UINT32_MAX;
     data->check_height = UINT32_MAX;
     return data;
+}
+
+/*---------------------------------------------------------------------------*/
+
+static uint32_t i_image_gap(const uint32_t imgwidth)
+{
+    uint32_t gap = imgwidth / 4;
+    if (gap < i_LEFT_PADDING)
+        gap = i_LEFT_PADDING;
+    if (gap > i_MAX_IMAGE_GAP)
+        gap = i_MAX_IMAGE_GAP;
+    return gap;
 }
 
 /*---------------------------------------------------------------------------*/
@@ -222,7 +235,7 @@ static void i_OnDraw(LData *data, Event *e)
             {
                 uint32_t yoffset = (data->row_height - elems[i].imgheight) / 2;
                 drawctrl_image(p->ctx, elems[i].image, (int32_t)tx, (int32_t)(y + yoffset));
-                tx += elems[i].imgwidth + i_LEFT_PADDING;
+                tx += elems[i].imgwidth + i_image_gap(elems[i].imgwidth);
             }
 
             draw_text_color(p->ctx, elems[i].color);
@@ -276,7 +289,7 @@ static void i_document_size(LData *data)
         {
             cassert(elem->imgwidth > 0);
             cassert(elem->imgheight > 0);
-            tw += elem->imgwidth + i_LEFT_PADDING;
+            tw += elem->imgwidth + i_image_gap(elem->imgwidth);
             if (elem->imgheight > data->row_height)
                 data->row_height = elem->imgheight;
         }

@@ -399,16 +399,20 @@ void _osscrolls_set(OSScrolls *scroll, const uint32_t x, const uint32_t y, const
 
     if (px != UINT32_MAX)
     {
-        uint32_t max = scroll->content_width - scroll->view_width;
-        max += _osscrolls_bar_width(scroll, TRUE);
+        uint32_t max = 0;
+        if (scroll->content_width > scroll->avail_width)
+            max = scroll->content_width - scroll->avail_width;
         if (px > max)
             px = max;
     }
 
     if (py != UINT32_MAX)
     {
-        if (py > scroll->content_height - scroll->view_height)
-            py = scroll->content_height - scroll->view_height;
+        uint32_t max = 0;
+        if (scroll->content_height > scroll->avail_height)
+            max = scroll->content_height - scroll->avail_height;
+        if (py > max)
+            py = max;
     }
 
     if (px != UINT32_MAX && scroll->hscroll != NULL)
