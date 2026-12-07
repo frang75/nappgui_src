@@ -48,7 +48,7 @@ struct i_resource_t
     FPtr_destroy func_destroy;
 };
 
-struct _respack
+struct _respack_t
 {
     enum i_type_t type;
     String *name;

@@ -121,10 +121,10 @@ static void i_filter_event(SelData *data, Event *e, const char_t *type)
      * r->text the new filterd text.
      * p->cpos current caret position.
      * r->apply = TRUE means the editbox text has to be updated.
-     * p->len number of chars inserted at left of caret (to caps).
+     * p->nins number of chars inserted at left of caret (to caps).
      * We are working with UTF8-Strings. Sequential access.
      */
-    if (button_get_state(data->caps) == ekGUI_ON && p->len > 0)
+    if (button_get_state(data->caps) == ekGUI_ON && p->nins > 0)
     {
         EvTextFilter *r = event_result(e, EvTextFilter);
         const char_t *src = p->text;
@@ -134,7 +134,7 @@ static void i_filter_event(SelData *data, Event *e, const char_t *type)
         while (cp != 0)
         {
             uint32_t offset = 0;
-            if ((pos >= p->cpos - (uint32_t)p->len && pos < p->cpos) || str_equ_c(type, "TextView"))
+            if ((pos >= p->cpos - p->nins && pos < p->cpos) || str_equ_c(type, "TextView"))
             {
                 if (cp >= 'a' && cp <= 'z')
                     cp -= 32;
@@ -151,7 +151,7 @@ static void i_filter_event(SelData *data, Event *e, const char_t *type)
         r->apply = TRUE;
     }
 
-    textview_printf(data->info_text, "%s OnFilter: Pos %d Len %d\n", type, p->cpos, p->len);
+    textview_printf(data->info_text, "%s OnFilter: Pos %d Del %d Ins %d\n", type, p->cpos, p->ndel, p->nins);
     textview_scroll_caret(data->info_text);
 }
 
@@ -175,7 +175,7 @@ static void i_change_event(SelData *data, Event *e, const char_t *type)
 {
     const EvText *p = event_params(e, EvText);
     cassert_no_null(data);
-    textview_printf(data->info_text, "%s OnChange: Pos: %d Len %d\n", type, p->cpos, p->len);
+    textview_printf(data->info_text, "%s OnChange: Pos %d\n", type, p->cpos);
     textview_scroll_caret(data->info_text);
 }
 

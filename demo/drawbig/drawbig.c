@@ -18,6 +18,10 @@ struct _app_t
     Edit *edit2;
     View *view;
     View *fullview;
+    View *scrollview;
+    View *plainview;
+    Panel *viewpanel;
+    Label *wheel_label;
     Label *cells_label;
     Label *status_label;
     Progress *progress;
@@ -30,6 +34,9 @@ struct _app_t
     uint32_t sel_cell_y;
     bool_t focus;
     bool_t overlay;
+    bool_t noscroll;
+    real32_t posx;
+    real32_t posy;
     Layout *main_layout;
     Layout *middle_layout;
     Layout *control_layout;
@@ -45,8 +52,10 @@ struct _app_t
 static const uint32_t i_NUM_COLS = 2000;
 static const uint32_t i_NUM_ROWS = 2000;
 static const real32_t i_CELL_SIZE = 50;
+static const real32_t i_LINE_SIZE = 10;
 static const char_t *i_CELLS_INFO = "Draw cells: [%d, %d] x [%d, %d]";
 static const char_t *i_STATUS_TEXT = "Application status...";
+static const char_t *i_WHEEL_INFO = "Wheel dx: %.2f dy: %.2f";
 
 /*---------------------------------------------------------------------------*/
 
@@ -56,6 +65,7 @@ static void i_dbind(void)
     dbind(App, uint32_t, row_id);
     dbind(App, uint32_t, margin);
     dbind(App, bool_t, overlay);
+    dbind(App, bool_t, noscroll);
     dbind_range(App, uint32_t, col_id, 0, i_NUM_COLS - 1);
     dbind_range(App, uint32_t, row_id, 0, i_NUM_ROWS - 1);
     dbind_range(App, uint32_t, margin, 10, 50);
@@ -63,11 +73,76 @@ static void i_dbind(void)
 
 /*---------------------------------------------------------------------------*/
 
-static void i_content_size(App *app)
+static S2Df i_content(const App *app)
 {
     real32_t width = (real32_t)i_NUM_COLS * i_CELL_SIZE + (real32_t)(i_NUM_COLS + 1) * (real32_t)app->margin;
     real32_t height = (real32_t)i_NUM_ROWS * i_CELL_SIZE + (real32_t)(i_NUM_ROWS + 1) * (real32_t)app->margin;
-    view_content_size(app->view, s2df(width, height), s2df(10, 10));
+    return s2df(width, height);
+}
+
+/*---------------------------------------------------------------------------*/
+
+static void i_content_size(App *app)
+{
+    S2Df size = i_content(app);
+    view_content_size(app->scrollview, size, s2df(i_LINE_SIZE, i_LINE_SIZE));
+}
+
+/*---------------------------------------------------------------------------*/
+
+static void i_viewport(const App *app, V2Df *pos, S2Df *size)
+{
+    if (app->noscroll == TRUE)
+    {
+        view_get_size(app->plainview, size);
+        *pos = v2df(app->posx, app->posy);
+    }
+    else
+    {
+        view_viewport(app->scrollview, pos, size);
+    }
+}
+
+/*---------------------------------------------------------------------------*/
+
+static void i_scroll_x(App *app, const real32_t pos)
+{
+    if (app->noscroll == TRUE)
+    {
+        S2Df content = i_content(app);
+        S2Df size;
+        real32_t max = 0;
+        view_get_size(app->plainview, &size);
+        if (content.width > size.width)
+            max = content.width - size.width;
+        app->posx = bmath_clampf(pos, 0, max);
+        view_update(app->plainview);
+    }
+    else
+    {
+        view_scroll_x(app->scrollview, pos);
+    }
+}
+
+/*---------------------------------------------------------------------------*/
+
+static void i_scroll_y(App *app, const real32_t pos)
+{
+    if (app->noscroll == TRUE)
+    {
+        S2Df content = i_content(app);
+        S2Df size;
+        real32_t max = 0;
+        view_get_size(app->plainview, &size);
+        if (content.height > size.height)
+            max = content.height - size.height;
+        app->posy = bmath_clampf(pos, 0, max);
+        view_update(app->plainview);
+    }
+    else
+    {
+        view_scroll_y(app->scrollview, pos);
+    }
 }
 
 /*---------------------------------------------------------------------------*/
@@ -78,8 +153,8 @@ static void i_scroll_to_cell(App *app)
     real32_t ypos = (real32_t)app->row_id * i_CELL_SIZE + (real32_t)(app->row_id + 1) * (real32_t)app->margin;
     xpos -= 5;
     ypos -= 5;
-    view_scroll_x(app->view, xpos);
-    view_scroll_y(app->view, ypos);
+    i_scroll_x(app, xpos);
+    i_scroll_y(app, ypos);
 }
 
 /*---------------------------------------------------------------------------*/
@@ -175,6 +250,17 @@ static void i_OnDraw(App *app, Event *e)
 
 /*---------------------------------------------------------------------------*/
 
+static void i_OnDrawPlain(App *app, Event *e)
+{
+    const EvDraw *p = event_params(e, EvDraw);
+    T2Df t2d;
+    t2d_movef(&t2d, kT2D_IDENTf, -app->posx, -app->posy);
+    draw_matrixf(p->ctx, &t2d);
+    i_draw_clipped(app, p->ctx, app->posx, app->posy, p->width, p->height);
+}
+
+/*---------------------------------------------------------------------------*/
+
 static void i_OnOverlay(App *app, Event *e)
 {
     const EvDraw *p = event_params(e, EvDraw);
@@ -190,15 +276,26 @@ static void i_OnOverlay(App *app, Event *e)
 
 /*---------------------------------------------------------------------------*/
 
-static void i_mouse_cell(App *app, const real32_t x, const real32_t y, const uint32_t action)
+static void i_mouse_cell(App *app, const real32_t vx, const real32_t vy, const uint32_t action)
 {
     real32_t cellsize = i_CELL_SIZE + (real32_t)app->margin;
-    uint32_t mx = (uint32_t)bmath_floorf(x / cellsize);
-    uint32_t my = (uint32_t)bmath_floorf(y / cellsize);
-    real32_t xmin = (real32_t)mx * cellsize + (real32_t)app->margin;
-    real32_t xmax = xmin + i_CELL_SIZE;
-    real32_t ymin = (real32_t)my * cellsize + (real32_t)app->margin;
-    real32_t ymax = ymin + i_CELL_SIZE;
+    real32_t x = vx;
+    real32_t y = vy;
+    uint32_t mx, my;
+    real32_t xmin, xmax, ymin, ymax;
+
+    if (app->noscroll == TRUE)
+    {
+        x += app->posx;
+        y += app->posy;
+    }
+
+    mx = (uint32_t)bmath_floorf(x / cellsize);
+    my = (uint32_t)bmath_floorf(y / cellsize);
+    xmin = (real32_t)mx * cellsize + (real32_t)app->margin;
+    xmax = xmin + i_CELL_SIZE;
+    ymin = (real32_t)my * cellsize + (real32_t)app->margin;
+    ymax = ymin + i_CELL_SIZE;
 
     if (x >= xmin && x <= xmax && y >= ymin && y <= ymax)
     {
@@ -260,13 +357,12 @@ static void i_OnFocus(App *app, Event *e)
 static void i_OnKeyDown(App *app, Event *e)
 {
     const EvKey *p = event_params(e, EvKey);
-    View *view = event_sender(e, View);
     real32_t margin = (real32_t)app->margin;
     real32_t cellsize = i_CELL_SIZE + margin;
     V2Df scroll;
     S2Df size;
 
-    view_viewport(view, &scroll, &size);
+    i_viewport(app, &scroll, &size);
 
     if (p->key == ekKEY_DOWN && app->sel_cell_y < i_NUM_ROWS - 1)
     {
@@ -275,7 +371,7 @@ static void i_OnKeyDown(App *app, Event *e)
 
         if (scroll.y + size.height <= ymin)
         {
-            view_scroll_y(view, ymin - size.height + margin);
+            i_scroll_y(app, ymin - size.height + margin);
             app->mouse_cell_x = UINT32_MAX;
             app->mouse_cell_y = UINT32_MAX;
         }
@@ -290,7 +386,7 @@ static void i_OnKeyDown(App *app, Event *e)
 
         if (scroll.y >= ymin)
         {
-            view_scroll_y(view, ymin - margin);
+            i_scroll_y(app, ymin - margin);
             app->mouse_cell_x = UINT32_MAX;
             app->mouse_cell_y = UINT32_MAX;
         }
@@ -306,7 +402,7 @@ static void i_OnKeyDown(App *app, Event *e)
 
         if (scroll.x + size.width <= xmin)
         {
-            view_scroll_x(view, xmin - size.width + margin);
+            i_scroll_x(app, xmin - size.width + margin);
             app->mouse_cell_x = UINT32_MAX;
             app->mouse_cell_y = UINT32_MAX;
         }
@@ -321,7 +417,7 @@ static void i_OnKeyDown(App *app, Event *e)
 
         if (scroll.x >= xmin)
         {
-            view_scroll_x(view, xmin - margin);
+            i_scroll_x(app, xmin - margin);
             app->mouse_cell_x = UINT32_MAX;
             app->mouse_cell_y = UINT32_MAX;
         }
@@ -340,19 +436,69 @@ static void i_OnKeyDown(App *app, Event *e)
 
 /*---------------------------------------------------------------------------*/
 
+static void i_OnWheel(App *app, Event *e)
+{
+    const EvWheel *p = event_params(e, EvWheel);
+    char_t text[128];
+    bstd_sprintf(text, sizeof(text), i_WHEEL_INFO, (real64_t)p->dx, (real64_t)p->dy);
+    label_text(app->wheel_label, text);
+
+    if (app->noscroll == TRUE)
+    {
+        i_scroll_x(app, app->posx - p->dx * i_LINE_SIZE);
+        i_scroll_y(app, app->posy - p->dy * i_LINE_SIZE);
+    }
+}
+
+/*---------------------------------------------------------------------------*/
+
+static void i_switch_view(App *app)
+{
+    if (app->noscroll == TRUE)
+    {
+        V2Df pos;
+        S2Df size;
+        view_viewport(app->scrollview, &pos, &size);
+        app->posx = pos.x;
+        app->posy = pos.y;
+        app->view = app->plainview;
+        panel_visible_layout(app->viewpanel, 1);
+        panel_update(app->viewpanel);
+    }
+    else
+    {
+        app->view = app->scrollview;
+        panel_visible_layout(app->viewpanel, 0);
+        panel_update(app->viewpanel);
+        view_scroll_x(app->scrollview, app->posx);
+        view_scroll_y(app->scrollview, app->posy);
+    }
+
+    window_focus(app->window, guicontrol(app->view));
+}
+
+/*---------------------------------------------------------------------------*/
+
 static void i_OnDataChange(App *app, Event *e)
 {
     unref(e);
 
-    /* If col/row editbox are changed, change the focused cell in view */
-    if (evbind_modify(e, App, uint32_t, col_id) == TRUE || evbind_modify(e, App, uint32_t, row_id) == TRUE)
+    if (evbind_modify(e, App, bool_t, noscroll) == TRUE)
     {
-        app->sel_cell_x = app->col_id;
-        app->sel_cell_y = app->row_id;
+        i_switch_view(app);
     }
+    else
+    {
+        /* If col/row editbox are changed, change the focused cell in view */
+        if (evbind_modify(e, App, uint32_t, col_id) == TRUE || evbind_modify(e, App, uint32_t, row_id) == TRUE)
+        {
+            app->sel_cell_x = app->col_id;
+            app->sel_cell_y = app->row_id;
+        }
 
-    i_scroll_to_cell(app);
-    view_update(app->view);
+        i_scroll_to_cell(app);
+        view_update(app->view);
+    }
 }
 
 /*---------------------------------------------------------------------------*/
@@ -480,7 +626,7 @@ static void i_OnColored(App *app, Event *e)
 
 static Layout *i_control_layout(App *app)
 {
-    Layout *layout = layout_create(10, 1);
+    Layout *layout = layout_create(11, 1);
     Label *label1 = label_create();
     Label *label2 = label_create();
     Label *label3 = label_create();
@@ -490,6 +636,7 @@ static Layout *i_control_layout(App *app)
     Button *button1 = button_check();
     Button *button2 = button_push();
     Button *button3 = button_check();
+    Button *button4 = button_check();
     label_text(label1, "Goto Col:");
     label_text(label2, "Row:");
     label_text(label3, "Margin:");
@@ -498,9 +645,11 @@ static Layout *i_control_layout(App *app)
     button_text(button1, "Draw overlay");
     button_text(button2, "Flyout");
     button_text(button3, "Colored");
+    button_text(button4, "No scroll");
     button_tooltip(button1, "Draw a fixed overlay on top of scrolled view");
     button_tooltip(button2, "Display a flyout window over the control selected in list-1, with alignment selected in list-2");
     button_tooltip(button3, "Enable/disable the layout colouring");
+    button_tooltip(button4, "Replace the scrolled view by a view without scrollbars, scrolled by the application through OnWheel");
     button_OnClick(button2, listener(app, i_OnFlyoutClick, App));
     button_OnClick(button3, listener(app, i_OnColored, App));
     layout_label(layout, label1, 0, 0);
@@ -511,7 +660,8 @@ static Layout *i_control_layout(App *app)
     layout_slider(layout, slider, 5, 0);
     layout_button(layout, button1, 6, 0);
     layout_button(layout, button2, 7, 0);
-    layout_button(layout, button3, 9, 0);
+    layout_button(layout, button4, 8, 0);
+    layout_button(layout, button3, 10, 0);
 
     /* Force the width of editbox columns */
     layout_hsize(layout, 1, 50);
@@ -528,14 +678,15 @@ static Layout *i_control_layout(App *app)
     layout_hmargin(layout, 7, 5);
 
     /* All the horizontal expansion will be done in an empty cell between
-     * 'Colored' checkbox and 'Flyout' button */
-    layout_hexpand(layout, 8);
+     * 'Colored' checkbox and 'No scroll' checkbox */
+    layout_hexpand(layout, 9);
 
     /* Data binding */
     cell_dbind(layout_cell(layout, 1, 0), App, uint32_t, col_id);
     cell_dbind(layout_cell(layout, 3, 0), App, uint32_t, row_id);
     cell_dbind(layout_cell(layout, 5, 0), App, uint32_t, margin);
     cell_dbind(layout_cell(layout, 6, 0), App, bool_t, overlay);
+    cell_dbind(layout_cell(layout, 8, 0), App, bool_t, noscroll);
 
     app->edit1 = edit1;
     app->edit2 = edit2;
@@ -547,31 +698,39 @@ static Layout *i_control_layout(App *app)
 
 static Layout *i_info_layout(App *app)
 {
-    Layout *layout = layout_create(4, 1);
+    Layout *layout = layout_create(5, 1);
     Label *label1 = label_create();
     Label *label2 = label_create();
+    Label *label3 = label_create();
     Progress *progress = progress_create();
     char_t text[256];
 
     label_align(label2, ekRIGHT);
 
     layout_label(layout, label1, 0, 0);
-    layout_label(layout, label2, 3, 0);
+    layout_label(layout, label3, 2, 0);
+    layout_label(layout, label2, 4, 0);
     layout_progress(layout, progress, 1, 0);
     layout_hmargin(layout, 0, 10);
+    layout_hmargin(layout, 1, 10);
 
-    /* All the horizontal expansion will be done in empty column-cell(2) */
-    layout_hexpand(layout, 2);
+    /* All the horizontal expansion will be done in empty column-cell(3) */
+    layout_hexpand(layout, 3);
 
     /* Keep the labels for futher updates */
     app->status_label = label1;
     app->cells_label = label2;
+    app->wheel_label = label3;
 
     /* Text for labels dimensioning */
     bstd_sprintf(text, sizeof(text), i_CELLS_INFO, 1000, 1000, 1000, 1000);
     label_size_text(app->cells_label, text);
     label_size_text(app->status_label, i_STATUS_TEXT);
     label_text(app->status_label, i_STATUS_TEXT);
+    bstd_sprintf(text, sizeof(text), i_WHEEL_INFO, -1000.0, -1000.0);
+    label_size_text(app->wheel_label, text);
+    bstd_sprintf(text, sizeof(text), i_WHEEL_INFO, 0.0, 0.0);
+    label_text(app->wheel_label, text);
     app->info_layout = layout;
     app->progress = progress;
     return layout;
@@ -682,26 +841,55 @@ static Layout *i_table_layout(App *app)
 
 /*---------------------------------------------------------------------------*/
 
+static Panel *i_view_panel(App *app)
+{
+    Panel *panel = panel_create();
+    Layout *layout1 = layout_create(1, 1);
+    Layout *layout2 = layout_create(1, 1);
+    View *view1 = view_scroll();
+    View *view2 = view_create();
+    view_size(view1, s2df(450, 200));
+    view_size(view2, s2df(450, 200));
+    view_OnDraw(view1, listener(app, i_OnDraw, App));
+    view_OnOverlay(view1, listener(app, i_OnOverlay, App));
+    view_OnMove(view1, listener(app, i_OnMove, App));
+    view_OnUp(view1, listener(app, i_OnUp, App));
+    view_OnDown(view1, listener(app, i_OnDown, App));
+    view_OnFocus(view1, listener(app, i_OnFocus, App));
+    view_OnKeyDown(view1, listener(app, i_OnKeyDown, App));
+    view_OnWheel(view1, listener(app, i_OnWheel, App));
+    view_OnDraw(view2, listener(app, i_OnDrawPlain, App));
+    view_OnOverlay(view2, listener(app, i_OnOverlay, App));
+    view_OnMove(view2, listener(app, i_OnMove, App));
+    view_OnUp(view2, listener(app, i_OnUp, App));
+    view_OnDown(view2, listener(app, i_OnDown, App));
+    view_OnFocus(view2, listener(app, i_OnFocus, App));
+    view_OnKeyDown(view2, listener(app, i_OnKeyDown, App));
+    view_OnWheel(view2, listener(app, i_OnWheel, App));
+    layout_view(layout1, view1, 0, 0);
+    layout_view(layout2, view2, 0, 0);
+    layout_tabstop(layout1, 0, 0, TRUE);
+    layout_tabstop(layout2, 0, 0, TRUE);
+    panel_layout(panel, layout1);
+    panel_layout(panel, layout2);
+    app->scrollview = view1;
+    app->plainview = view2;
+    app->view = view1;
+    app->viewpanel = panel;
+    return panel;
+}
+
+/*---------------------------------------------------------------------------*/
+
 static Layout *i_middle_layout(App *app)
 {
     Layout *layout1 = layout_create(3, 1);
     Layout *layout2 = i_list_layout(app);
     Layout *layout3 = i_table_layout(app);
-    View *view = view_scroll();
-    view_size(view, s2df(450, 200));
-    view_OnDraw(view, listener(app, i_OnDraw, App));
-    view_OnOverlay(view, listener(app, i_OnOverlay, App));
-    view_OnMove(view, listener(app, i_OnMove, App));
-    view_OnUp(view, listener(app, i_OnUp, App));
-    view_OnDown(view, listener(app, i_OnDown, App));
-    view_OnFocus(view, listener(app, i_OnFocus, App));
-    view_OnKeyDown(view, listener(app, i_OnKeyDown, App));
+    Panel *panel = i_view_panel(app);
     layout_layout(layout1, layout2, 0, 0);
-    layout_view(layout1, view, 1, 0);
+    layout_panel(layout1, panel, 1, 0);
     layout_layout(layout1, layout3, 2, 0);
-
-    /* Add the view to tabstop list */
-    layout_tabstop(layout1, 1, 0, TRUE);
 
     /* A small horizontal margin between view cell and list (left) table (right) layouts */
     layout_hmargin(layout1, 0, 3);
@@ -710,7 +898,6 @@ static Layout *i_middle_layout(App *app)
     /* All the horizontal expansion will be done in the middle cell (view)
        list_layout (left) and table_layout (right) will preserve the 'natural' width */
     layout_hexpand(layout1, 1);
-    app->view = view;
     app->middle_layout = layout1;
     return layout1;
 }
@@ -927,6 +1114,9 @@ static App *i_create(void)
     app->sel_cell_x = app->col_id;
     app->sel_cell_y = app->row_id;
     app->overlay = FALSE;
+    app->noscroll = FALSE;
+    app->posx = 0;
+    app->posy = 0;
     app->focus = FALSE;
     panel = i_panel(app);
     app->window = window_create(ekWINDOW_STDRES);

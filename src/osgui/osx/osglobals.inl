@@ -51,3 +51,5 @@ const CGFloat *_osglobals_hotbgbackdrop_color(void);
 const CGFloat *_osglobals_selbgbackdrop_color(void);
 
 color_t _osglobals_focus_color(void);
+
+real32_t _osglobals_edit_height(void);

@@ -34,6 +34,8 @@ void _editimp_set_OnFocus(EditImp *edit, Listener *listener);
 
 void _editimp_text(EditImp *edit, const char_t *text);
 
+void _editimp_mask(EditImp *edit, const Mask *mask);
+
 void _editimp_font(EditImp *edit, const Font *font);
 
 void _editimp_passmode(EditImp *edit, const bool_t passmode);

@@ -22,6 +22,7 @@
 #include "heap.h"
 #include "hfile.h"
 #include "keybuf.h"
+#include "mask.h"
 #include "respack.h"
 #include "regex.h"
 #include "setpt.h"

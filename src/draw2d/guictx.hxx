@@ -1033,6 +1033,9 @@ struct _evtext_t
     const char_t *text;
     uint32_t cpos;
     int32_t len;
+    uint32_t ndel;
+    uint32_t nins;
+    bool_t back;
 };
 
 #define kTEXTFILTER_SIZE 4096

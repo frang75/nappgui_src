@@ -44,6 +44,9 @@ struct _oscombo_t
     OSImgList *image_list;
     DWORD cursor_st;
     DWORD cursor_ed;
+    uint32_t olen;
+    uint32_t ost;
+    uint32_t oed;
     COLORREF color;
     COLORREF bgcolor;
     HBRUSH bgbrush;
@@ -132,12 +135,35 @@ static uint32_t i_get_cursor_pos(HWND hwnd)
 
 /*---------------------------------------------------------------------------*/
 
+static uint32_t i_text_length(const OSCombo *combo)
+{
+    cassert_no_null(combo);
+    return (uint32_t)CallWindowProc(combo->def_edit_proc, combo->edit_hwnd, WM_GETTEXTLENGTH, 0, 0);
+}
+
+/*---------------------------------------------------------------------------*/
+
+static void i_cache_state(OSCombo *combo)
+{
+    DWORD st = 0, ed = 0;
+    cassert_no_null(combo);
+    CallWindowProc(combo->def_edit_proc, combo->edit_hwnd, EM_GETSEL, (WPARAM)&st, (LPARAM)&ed);
+    combo->olen = i_text_length(combo);
+    combo->ost = (uint32_t)st;
+    combo->oed = (uint32_t)ed;
+}
+
+/*---------------------------------------------------------------------------*/
+
 static LRESULT CALLBACK i_EditWndProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
     OSCombo *combo = cast(GetWindowLongPtr(hwnd, GWLP_USERDATA), OSCombo);
     DWORD cursor_st = 0, cursor_ed = 0;
     LRESULT res = 0;
     cassert_no_null(combo);
+
+    if (uMsg != WM_GETTEXTLENGTH && uMsg != EM_GETSEL)
+        i_cache_state(combo);
 
     switch (uMsg)
     {
@@ -508,10 +534,14 @@ void _oscombo_command(OSCombo *combo, WPARAM wParam)
             uint32_t tsize;
             EvText params;
             EvTextFilter result;
+            uint32_t olen = combo->olen;
+            uint32_t ost = combo->ost;
+            uint32_t oed = combo->oed;
+            uint32_t nlen = i_text_length(combo);
             combo_text = _oscontrol_get_text(cast_const(combo, OSControl), &tsize, NULL);
             params.text = cast_const(combo_text, char_t);
             params.cpos = i_get_cursor_pos(combo->control.hwnd);
-            params.len = INT32_MAX;
+            _osgui_text_edit(olen, ost, oed, nlen, params.cpos, &params);
             result.apply = FALSE;
             result.text[0] = '\0';
             result.cpos = UINT32_MAX;
@@ -671,6 +701,9 @@ bool_t _oscombo_resign_focus(const OSCombo *combo)
         params.text = cast_const(combo_text, char_t);
         params.cpos = i_get_cursor_pos(combo->control.hwnd);
         params.len = (int32_t)nchars;
+        params.ndel = 0;
+        params.nins = 0;
+        params.back = FALSE;
         listener_event(combo->OnChange, ekGUI_EVENT_TXTCHANGE, combo, &params, &lost_focus, OSCombo, EvText, bool_t);
         heap_free(dcast(&combo_text, byte_t), tsize, "OSControlGetText");
     }

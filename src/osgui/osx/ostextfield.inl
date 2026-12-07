@@ -26,6 +26,8 @@ BOOL _ostextfield_resignFirstResponder(OSTextField *field);
 
 void _ostextfield_textDidChange(OSTextField *field);
 
+BOOL _ostextfield_should_change(OSTextField *field, id object, Class superclass, NSTextView *view, NSRange range, NSString *string);
+
 void _ostextfield_textDidEndEditing(OSTextField *field, NSNotification *notification);
 
 void _ostextfield_wpadding(OSTextField *field, CGFloat wpadding);

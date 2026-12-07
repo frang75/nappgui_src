@@ -17,15 +17,17 @@ __EXTERN_C
 
 _gui_api ImageView *imageview_create(void);
 
+_gui_api void imageview_OnClick(ImageView *view, Listener *listener);
+
+_gui_api void imageview_OnOverDraw(ImageView *view, Listener *listener);
+
 _gui_api void imageview_size(ImageView *view, S2Df size);
 
 _gui_api void imageview_scale(ImageView *view, const gui_scale_t scale);
 
 _gui_api void imageview_image(ImageView *view, const Image *image);
 
-_gui_api void imageview_OnClick(ImageView *view, Listener *listener);
-
-_gui_api void imageview_OnOverDraw(ImageView *view, Listener *listener);
+_gui_api void imageview_tooltip(ImageView *view, const char_t *text);
 
 _gui_api const Image *imageview_get_image(const ImageView *view);
 

@@ -30,6 +30,16 @@
     - `date_month_days()`
     - `date_to_days()`
     - `date_from_days()`
+- Text masks. [Doc](https://www.nappgui.com/en/core/mask.html). [Commit]().
+    - `edit_mask()`.
+    - `combo_mask()`.
+    - New type: `Mask`.
+- `date_from_format()`. [Doc](https://www.nappgui.com/en/core/date.html). [Commit]().
+- Edit details in `EvText`. [Doc](https://www.nappgui.com/en/gui/edit.html). [Commit]().
+    - `EvText::ndel`.
+    - `EvText::nins`.
+    - `EvText::back`.
+- `imageview_tooltip()`. [Commit]().
 
 ### Fixed
 

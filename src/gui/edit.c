@@ -183,6 +183,15 @@ void edit_passmode(Edit *edit, const bool_t passmode)
 
 /*---------------------------------------------------------------------------*/
 
+void edit_mask(Edit *edit, const Mask *mask)
+{
+    cassert_no_null(edit);
+    cassert(mask == NULL || edit_get_type(edit->flags) == ekEDIT_SINGLE);
+    _editimp_mask(edit->impl, mask);
+}
+
+/*---------------------------------------------------------------------------*/
+
 void edit_editable(Edit *edit, const bool_t is_editable)
 {
     cassert_no_null(edit);

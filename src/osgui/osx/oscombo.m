@@ -54,6 +54,13 @@
 
 /*---------------------------------------------------------------------------*/
 
+- (BOOL)textView:(NSTextView *)textView shouldChangeTextInRange:(NSRange)range replacementString:(NSString *)string
+{
+    return _ostextfield_should_change(self->field, self, [NSComboBox class], textView, range, string);
+}
+
+/*---------------------------------------------------------------------------*/
+
 - (void)textDidChange:(NSNotification *)notification
 {
     unref(notification);

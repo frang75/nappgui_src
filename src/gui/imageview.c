@@ -260,6 +260,24 @@ ImageView *imageview_create(void)
 
 /*---------------------------------------------------------------------------*/
 
+void imageview_OnClick(ImageView *view, Listener *listener)
+{
+    VImgData *data = view_get_data(cast(view, View), VImgData);
+    cassert_no_null(data);
+    listener_update(&data->OnClick, listener);
+}
+
+/*---------------------------------------------------------------------------*/
+
+void imageview_OnOverDraw(ImageView *view, Listener *listener)
+{
+    VImgData *data = view_get_data(cast(view, View), VImgData);
+    cassert_no_null(data);
+    listener_update(&data->OnOverDraw, listener);
+}
+
+/*---------------------------------------------------------------------------*/
+
 void imageview_size(ImageView *view, S2Df size)
 {
     VImgData *data = view_get_data(cast(view, View), VImgData);
@@ -334,20 +352,9 @@ void imageview_image(ImageView *view, const Image *image)
 
 /*---------------------------------------------------------------------------*/
 
-void imageview_OnClick(ImageView *view, Listener *listener)
+void imageview_tooltip(ImageView *view, const char_t *text)
 {
-    VImgData *data = view_get_data(cast(view, View), VImgData);
-    cassert_no_null(data);
-    listener_update(&data->OnClick, listener);
-}
-
-/*---------------------------------------------------------------------------*/
-
-void imageview_OnOverDraw(ImageView *view, Listener *listener)
-{
-    VImgData *data = view_get_data(cast(view, View), VImgData);
-    cassert_no_null(data);
-    listener_update(&data->OnOverDraw, listener);
+    view_tooltip(cast(view, View), text);
 }
 
 /*---------------------------------------------------------------------------*/

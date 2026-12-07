@@ -37,6 +37,8 @@ _gui_api void edit_align(Edit *edit, const align_t align);
 
 _gui_api void edit_passmode(Edit *edit, const bool_t passmode);
 
+_gui_api void edit_mask(Edit *edit, const Mask *mask);
+
 _gui_api void edit_editable(Edit *edit, const bool_t is_editable);
 
 _gui_api void edit_autoselect(Edit *edit, const bool_t autoselect);

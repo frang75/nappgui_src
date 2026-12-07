@@ -294,6 +294,9 @@ static void i_OnFilter(OSText *view, GtkTextIter *location_iter, const char_t *t
         params.text = text;
         params.cpos = (uint32_t)gtk_text_iter_get_offset(location_iter);
         params.len = lenChars;
+        params.ndel = 0;
+        params.nins = (uint32_t)lenChars;
+        params.back = FALSE;
         result.apply = FALSE;
         result.text[0] = '\0';
         result.cpos = UINT32_MAX;

@@ -25,6 +25,7 @@
 #include <core/strings.h>
 #include <sewer/cassert.h>
 #include <sewer/unicode.h>
+#include <objc/runtime.h>
 
 #if !defined(__MACOS__)
 #error This file is only for OSX
@@ -78,8 +79,13 @@ struct _ostext_field_t
     bool_t single_line;
     bool_t autoselect;
     bool_t focused;
+    bool_t in_resign;
     color_t bgcolor;
     OSTextAttr attrs;
+    bool_t pending;
+    bool_t pend_back;
+    uint32_t pend_ndel;
+    uint32_t pend_nins;
     Listener *OnFilter;
     Listener *OnChange;
     Listener *OnFocus;
@@ -176,6 +182,13 @@ struct _ostext_field_t
 
 /*---------------------------------------------------------------------------*/
 
+- (BOOL)textView:(NSTextView *)textView shouldChangeTextInRange:(NSRange)range replacementString:(NSString *)string
+{
+    return _ostextfield_should_change(self->field, self, [NSTextField class], textView, range, string);
+}
+
+/*---------------------------------------------------------------------------*/
+
 - (void)textDidChange:(NSNotification *)notification
 {
     unref(notification);
@@ -217,6 +230,13 @@ struct _ostext_field_t
 {
     [super becomeFirstResponder];
     return YES;
+}
+
+/*---------------------------------------------------------------------------*/
+
+- (BOOL)textView:(NSTextView *)textView shouldChangeTextInRange:(NSRange)range replacementString:(NSString *)string
+{
+    return _ostextfield_should_change(self->field, self, [NSSecureTextField class], textView, range, string);
 }
 
 /*---------------------------------------------------------------------------*/
@@ -382,7 +402,18 @@ void _ostextfield_textDidChange(OSTextField *field)
         EvTextFilter result;
         params.text = cast_const([[impl stringValue] UTF8String], char_t);
         params.cpos = (uint32_t)[field->editor selectedRange].location;
-        params.len = INT32_MAX;
+        params.ndel = 0;
+        params.nins = 0;
+        params.back = FALSE;
+        if (field->pending == TRUE)
+        {
+            params.ndel = field->pend_ndel;
+            params.nins = field->pend_nins;
+            params.back = field->pend_back;
+        }
+
+        params.len = (int32_t)params.nins - (int32_t)params.ndel;
+        field->pending = FALSE;
         result.apply = FALSE;
         result.text[0] = '\0';
         result.cpos = UINT32_MAX;
@@ -396,6 +427,37 @@ void _ostextfield_textDidChange(OSTextField *field)
         else
             [field->editor setSelectedRange:NSMakeRange((NSUInteger)params.cpos, 0)];
     }
+
+    field->pending = FALSE;
+}
+
+/*---------------------------------------------------------------------------*/
+
+BOOL _ostextfield_should_change(OSTextField *field, id object, Class superclass, NSTextView *view, NSRange range, NSString *string)
+{
+    SEL sel = @selector(textView:shouldChangeTextInRange:replacementString:);
+    Method method = class_getInstanceMethod(superclass, sel);
+    NSRange select = [view selectedRange];
+    NSUInteger nins = 0;
+    cassert_no_null(field);
+    if (string != nil)
+        nins = [string length];
+
+    field->pending = TRUE;
+    field->pend_ndel = (uint32_t)range.length;
+    field->pend_nins = (uint32_t)nins;
+    field->pend_back = FALSE;
+    if (nins == 0 && range.length > 0 && select.length == 0 && select.location == range.location + range.length)
+        field->pend_back = TRUE;
+
+    if (method != NULL)
+    {
+        BOOL (*func)
+        (id, SEL, NSTextView *, NSRange, NSString *) = (BOOL(*)(id, SEL, NSTextView *, NSRange, NSString *))method_getImplementation(method);
+        return func(object, sel, view, range, string);
+    }
+
+    return YES;
 }
 
 /*---------------------------------------------------------------------------*/
@@ -406,7 +468,8 @@ void _ostextfield_textDidEndEditing(OSTextField *field, NSNotification *notifica
     unsigned int whyEnd = [[[notification userInfo] objectForKey:@"NSTextMovement"] unsignedIntValue];
     cassert_no_null(field);
     window = [field->control window];
-    field->select = [field->editor selectedRange];
+    if (field->in_resign == FALSE)
+        field->select = [field->editor selectedRange];
     [field->editor setSelectedRange:NSMakeRange(0, 0)];
 
     if (whyEnd == NSReturnTextMovement)
@@ -703,19 +766,31 @@ bool_t _ostextfield_resign_focus(const OSTextField *field)
     bool_t resign = TRUE;
     cassert_no_null(field);
     window = [field->control window];
+    if (field->editor != nil)
+        cast(field, OSTextField)->select = [field->editor selectedRange];
+
     if (field->OnChange != NULL && _oswindow_in_destroy(window) == NO)
     {
         EvText params;
         params.text = cast_const([[i_impl(field) stringValue] UTF8String], char_t);
         params.cpos = (uint32_t)[field->editor selectedRange].location;
         params.len = (int32_t)unicode_nchars(params.text, ekUTF8);
+        params.ndel = 0;
+        params.nins = 0;
+        params.back = FALSE;
         listener_event_imp(field->OnChange, ekGUI_EVENT_TXTCHANGE, cast(field->control, void), &params, &resign, tc(field->type), "EvText", "bool_t");
     }
 
     if (resign == TRUE)
+    {
+        cast(field, OSTextField)->in_resign = TRUE;
         [window endEditingFor:field->control];
+        cast(field, OSTextField)->in_resign = FALSE;
+    }
     else
+    {
         [window makeFirstResponder:field->control];
+    }
 
     return resign;
 }
@@ -741,9 +816,19 @@ void _ostextfield_focus(OSTextField *field, const bool_t focus)
             field->editor = [window fieldEditor:YES forObject:impl];
             i_set_bgcolor(field);
             if (field->autoselect == TRUE)
+            {
                 [field->editor selectAll:nil];
+            }
             else
-                [field->editor setSelectedRange:field->select];
+            {
+                NSRange select = field->select;
+                NSUInteger len = [[impl stringValue] length];
+                if (select.location > len)
+                    select.location = len;
+                if (select.length > len - select.location)
+                    select.length = len - select.location;
+                [field->editor setSelectedRange:select];
+            }
         }
     }
     else

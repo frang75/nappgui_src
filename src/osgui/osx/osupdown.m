@@ -15,6 +15,7 @@
 #include "osgui_osx.inl"
 #include "ospanel_osx.inl"
 #include "oswindow_osx.inl"
+#include "osglobals.inl"
 #include "../osupdown.h"
 #include <core/event.h>
 #include <core/heap.h>
@@ -141,7 +142,7 @@ void osupdown_bounds(const OSUpDown *updown, real32_t *width, real32_t *height)
     cassert_no_null(width);
     cassert_no_null(height);
     *width = 16.f;
-    *height = 16.f;
+    *height = _osglobals_edit_height();
 }
 
 /*---------------------------------------------------------------------------*/

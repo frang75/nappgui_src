@@ -61,6 +61,7 @@ static CGFloat i_HOTBGBACKDROP_COLOR[4];
 static color_t i_GRID_COLOR;
 static color_t i_FOCUS_COLOR;
 static bool_t i_DARK_MODE = FALSE;
+static real32_t i_EDIT_HEIGHT = 0;
 
 static ArrPt(Listener) *i_ONIDLES = NULL;
 DeclPt(Listener);
@@ -499,10 +500,30 @@ void osglobals_OnIdle(void *nonused, Listener *listener)
 
 /*---------------------------------------------------------------------------*/
 
+static void i_edit_height(void)
+{
+    Font *font = font_system(font_regular_size(), 0);
+    real32_t width, height;
+    uint32_t defpadding = 0;
+    font_extents(font, "O", -1.f, &width, &height);
+    font_destroy(&font);
+    defpadding = (uint32_t)((.3f * height) + .5f);
+    if (defpadding % 2 == 1)
+        defpadding += 1;
+
+    if (defpadding < 8)
+        defpadding = 8;
+
+    i_EDIT_HEIGHT = height + (real32_t)defpadding;
+}
+
+/*---------------------------------------------------------------------------*/
+
 void _osglobals_init(void)
 {
     _oscolor_init();
     i_theme_colors();
+    i_edit_height();
 }
 
 /*---------------------------------------------------------------------------*/
@@ -751,6 +772,14 @@ const CGFloat *_osglobals_selbgbackdrop_color(void)
 color_t _osglobals_focus_color(void)
 {
     return i_FOCUS_COLOR;
+}
+
+/*---------------------------------------------------------------------------*/
+
+real32_t _osglobals_edit_height(void)
+{
+    cassert(i_EDIT_HEIGHT != 0);
+    return i_EDIT_HEIGHT;
 }
 
 /*---------------------------------------------------------------------------*/

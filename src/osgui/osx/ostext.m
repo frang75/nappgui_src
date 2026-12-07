@@ -258,6 +258,9 @@ static void i_replace_seltext(OSXTextView *lview, NSRange range, const char_t *t
             params.text = cast_const(edit_text, char_t);
             params.cpos = (uint32_t)range.location;
             params.len = (int32_t)inschars;
+            params.ndel = 0;
+            params.nins = inschars;
+            params.back = FALSE;
             result.apply = FALSE;
             result.text[0] = '\0';
             result.cpos = UINT32_MAX;

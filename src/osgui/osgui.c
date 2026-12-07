@@ -243,3 +243,32 @@ vkey_t _osgui_vkey_from_text(const char_t *text)
 
     return ENUM_MAX(vkey_t);
 }
+
+/*---------------------------------------------------------------------------*/
+
+void _osgui_text_edit(const uint32_t olen, const uint32_t ost, const uint32_t oed, const uint32_t nlen, const uint32_t cpos, EvText *params)
+{
+    cassert_no_null(params);
+    cassert(ost <= oed);
+    params->ndel = 0;
+    params->nins = 0;
+    params->back = FALSE;
+    if (ost != oed)
+    {
+        params->ndel = oed - ost;
+        if (nlen + params->ndel > olen)
+            params->nins = nlen + params->ndel - olen;
+    }
+    else if (nlen >= olen)
+    {
+        params->nins = nlen - olen;
+    }
+    else
+    {
+        params->ndel = olen - nlen;
+        if (cpos != ost)
+            params->back = TRUE;
+    }
+
+    params->len = (int32_t)params->nins - (int32_t)params->ndel;
+}

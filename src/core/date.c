@@ -15,6 +15,8 @@
 #include <osbs/btime.h>
 #include <sewer/blib.h>
 #include <sewer/cassert.h>
+#include <sewer/ptr.h>
+#include <sewer/unicode.h>
 
 /*---------------------------------------------------------------------------*/
 
@@ -121,6 +123,176 @@ Date date_pack(const int16_t year, const uint8_t month, const uint8_t mday, cons
     date.second = second;
     date.wday = date_weekday(&date);
     return date;
+}
+
+/*---------------------------------------------------------------------------*/
+
+Date date_from_days(const int32_t days)
+{
+    int32_t cdays = days;
+    int32_t year = 0;
+    int32_t month = 0;
+    int32_t mday = 0;
+    Date date;
+
+    if (cdays < i_MIN_DAYS)
+        cdays = i_MIN_DAYS;
+    else if (cdays > i_MAX_DAYS)
+        cdays = i_MAX_DAYS;
+
+    i_civil(cdays, &year, &month, &mday);
+    date.year = (int16_t)year;
+    date.month = (uint8_t)month;
+    date.wday = (uint8_t)i_wday(cdays);
+    date.mday = (uint8_t)mday;
+    date.hour = 0;
+    date.minute = 0;
+    date.second = 0;
+    return date;
+}
+
+/*---------------------------------------------------------------------------*/
+
+static bool_t i_read_digits(const char_t **str, const uint32_t n, int32_t *value)
+{
+    uint32_t i;
+    cassert_no_null(str);
+    cassert_no_null(value);
+    *value = 0;
+    for (i = 0; i < n; ++i)
+    {
+        uint32_t code = unicode_to_u32(*str, ekUTF8);
+        if (code < '0' || code > '9')
+            return FALSE;
+        *value = *value * 10 + (int32_t)(code - '0');
+        *str = unicode_next(*str, ekUTF8);
+    }
+
+    return TRUE;
+}
+
+/*---------------------------------------------------------------------------*/
+
+static Date i_format_error(uint32_t *errpos, const uint32_t pos)
+{
+    ptr_assign(errpos, pos);
+    return kDATE_NULL;
+}
+
+/*---------------------------------------------------------------------------*/
+
+Date date_from_format(const char_t *str, const char_t *format, uint32_t *errpos)
+{
+    const char_t *sit = str;
+    const char_t *fit = format;
+    uint32_t fcode = unicode_to_u32(fit, ekUTF8);
+    uint32_t pos = 0;
+    int32_t year = 0;
+    int32_t month = 1;
+    int32_t mday = 1;
+    int32_t hour = 0;
+    int32_t minute = 0;
+    int32_t second = 0;
+    uint32_t ypos = UINT32_MAX;
+    uint32_t mpos = 0;
+    uint32_t dpos = 0;
+    uint32_t hpos = 0;
+    uint32_t mipos = 0;
+    uint32_t spos = 0;
+
+    while (fcode != 0)
+    {
+        uint32_t spec = 0;
+        if (fcode == '%')
+        {
+            fit = unicode_next(fit, ekUTF8);
+            spec = unicode_to_u32(fit, ekUTF8);
+            cassert(spec != 0);
+        }
+
+        if (spec != 0 && spec != '%')
+        {
+            uint32_t ndigits = 2;
+            int32_t value = 0;
+            if (spec == 'Y')
+                ndigits = 4;
+
+            if (i_read_digits(&sit, ndigits, &value) == FALSE)
+                return i_format_error(errpos, pos);
+
+            switch (spec)
+            {
+            case 'd':
+                mday = value;
+                dpos = pos;
+                break;
+            case 'm':
+                month = value;
+                mpos = pos;
+                break;
+            case 'Y':
+                year = value;
+                ypos = pos;
+                break;
+            case 'y':
+                if (value >= 69)
+                    year = 1900 + value;
+                else
+                    year = 2000 + value;
+                ypos = pos;
+                break;
+            case 'H':
+                hour = value;
+                hpos = pos;
+                break;
+            case 'M':
+                minute = value;
+                mipos = pos;
+                break;
+            case 'S':
+                second = value;
+                spos = pos;
+                break;
+            default:
+                cassert_default(spec);
+            }
+
+            pos += ndigits;
+        }
+        else
+        {
+            if (unicode_to_u32(sit, ekUTF8) != fcode)
+                return i_format_error(errpos, pos);
+            sit = unicode_next(sit, ekUTF8);
+            pos += 1;
+        }
+
+        fit = unicode_next(fit, ekUTF8);
+        fcode = unicode_to_u32(fit, ekUTF8);
+    }
+
+    cassert_unref(ypos != UINT32_MAX, ypos);
+
+    if (unicode_to_u32(sit, ekUTF8) != 0)
+        return i_format_error(errpos, pos);
+
+    if (month < 1 || month > 12)
+        return i_format_error(errpos, mpos);
+
+    if (mday < 1 || mday > (int32_t)date_month_days((int16_t)year, (month_t)month))
+        return i_format_error(errpos, dpos);
+
+    if (hour > 23)
+        return i_format_error(errpos, hpos);
+
+    if (minute > 59)
+        return i_format_error(errpos, mipos);
+
+    if (second > 59)
+        return i_format_error(errpos, spos);
+
+    ptr_assign(errpos, UINT32_MAX);
+    return date_pack((int16_t)year, (uint8_t)month, (uint8_t)mday, (uint8_t)hour, (uint8_t)minute, (uint8_t)second);
 }
 
 /*---------------------------------------------------------------------------*/
@@ -334,32 +506,6 @@ int32_t date_to_days(const Date *date)
     cassert(date->month >= 1 && date->month <= 12);
     cassert(date->mday >= 1 && date->mday <= date_month_days(date->year, (month_t)date->month));
     return i_days((int32_t)date->year, (int32_t)date->month, (int32_t)date->mday);
-}
-
-/*---------------------------------------------------------------------------*/
-
-Date date_from_days(const int32_t days)
-{
-    int32_t cdays = days;
-    int32_t year = 0;
-    int32_t month = 0;
-    int32_t mday = 0;
-    Date date;
-
-    if (cdays < i_MIN_DAYS)
-        cdays = i_MIN_DAYS;
-    else if (cdays > i_MAX_DAYS)
-        cdays = i_MAX_DAYS;
-
-    i_civil(cdays, &year, &month, &mday);
-    date.year = (int16_t)year;
-    date.month = (uint8_t)month;
-    date.wday = (uint8_t)i_wday(cdays);
-    date.mday = (uint8_t)mday;
-    date.hour = 0;
-    date.minute = 0;
-    date.second = 0;
-    return date;
 }
 
 /*---------------------------------------------------------------------------*/

@@ -42,10 +42,33 @@ struct _osedit_t
     uint32_t vpadding;
     real32_t rpadding;
     INT wpadding;
+    uint32_t olen;
+    uint32_t ost;
+    uint32_t oed;
     Listener *OnFilter;
     Listener *OnChange;
     Listener *OnFocus;
 };
+
+/*---------------------------------------------------------------------------*/
+
+static uint32_t i_text_length(const OSEdit *edit)
+{
+    cassert_no_null(edit);
+    return (uint32_t)CallWindowProc(edit->control.def_wnd_proc, edit->control.hwnd, WM_GETTEXTLENGTH, 0, 0);
+}
+
+/*---------------------------------------------------------------------------*/
+
+static void i_cache_state(OSEdit *edit)
+{
+    DWORD st = 0, ed = 0;
+    cassert_no_null(edit);
+    CallWindowProc(edit->control.def_wnd_proc, edit->control.hwnd, EM_GETSEL, (WPARAM)&st, (LPARAM)&ed);
+    edit->olen = i_text_length(edit);
+    edit->ost = (uint32_t)st;
+    edit->oed = (uint32_t)ed;
+}
 
 /*---------------------------------------------------------------------------*/
 
@@ -54,6 +77,9 @@ static LRESULT CALLBACK i_WndProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lP
     OSEdit *edit = cast(GetWindowLongPtr(hwnd, GWLP_USERDATA), OSEdit);
     LRESULT res = 0;
     cassert_no_null(edit);
+
+    if (uMsg != WM_GETTEXTLENGTH && uMsg != EM_GETSEL)
+        i_cache_state(edit);
 
     switch (uMsg)
     {
@@ -405,10 +431,14 @@ void _osedit_command(OSEdit *edit, WPARAM wParam)
             uint32_t tsize;
             EvText params;
             EvTextFilter result;
+            uint32_t olen = edit->olen;
+            uint32_t ost = edit->ost;
+            uint32_t oed = edit->oed;
+            uint32_t nlen = i_text_length(edit);
             edit_text = _oscontrol_get_text(cast_const(edit, OSControl), &tsize, NULL);
             params.text = cast_const(edit_text, char_t);
             params.cpos = i_get_cursor_pos(edit->control.hwnd);
-            params.len = INT32_MAX;
+            _osgui_text_edit(olen, ost, oed, nlen, params.cpos, &params);
             result.apply = FALSE;
             result.text[0] = '\0';
             result.cpos = UINT32_MAX;
@@ -477,6 +507,9 @@ bool_t _osedit_resign_focus(const OSEdit *edit)
         params.text = cast_const(edit_text, char_t);
         params.cpos = i_get_cursor_pos(edit->control.hwnd);
         params.len = (int32_t)nchars;
+        params.ndel = 0;
+        params.nins = 0;
+        params.back = FALSE;
         listener_event(edit->OnChange, ekGUI_EVENT_TXTCHANGE, edit, &params, &lost_focus, OSEdit, EvText, bool_t);
         heap_free(dcast(&edit_text, byte_t), tsize, "OSControlGetText");
     }

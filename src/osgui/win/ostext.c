@@ -730,6 +730,9 @@ void _ostext_command(OSText *view, WPARAM wParam)
                 params.text = cast_const(edit_text, char_t);
                 params.cpos = (uint32_t)cr.cpMax;
                 params.len = (int32_t)inschars;
+                params.ndel = 0;
+                params.nins = inschars;
+                params.back = FALSE;
                 result.apply = FALSE;
                 result.text[0] = '\0';
                 result.cpos = UINT32_MAX;

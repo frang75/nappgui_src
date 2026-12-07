@@ -21,6 +21,7 @@
 #include <core/strings.h>
 #include <sewer/cassert.h>
 #include <sewer/ptr.h>
+#include <sewer/unicode.h>
 
 struct _osentry_t
 {
@@ -39,6 +40,11 @@ struct _osentry_t
     bool_t has_focus;
     int32_t select_start;
     int32_t select_end;
+    bool_t pending;
+    bool_t pend_back;
+    uint32_t pend_pos;
+    uint32_t pend_ndel;
+    uint32_t pend_nins;
     String *text_update;
     Listener *OnFilter;
     Listener *OnChange;
@@ -135,7 +141,7 @@ static gchar *i_get_text(const OSEntry *entry, bool_t *allocated, uint32_t *ncha
 
 /*---------------------------------------------------------------------------*/
 
-static void i_OnFilter(OSEntry *entry, const uint32_t cpos, const int32_t len)
+static void i_OnFilter(OSEntry *entry, const uint32_t cpos, const uint32_t ndel, const uint32_t nins, const bool_t back)
 {
     cassert_no_null(entry);
     if (entry->launch_event == TRUE && gtk_widget_is_sensitive(entry->widget) && entry->OnFilter != NULL)
@@ -145,7 +151,10 @@ static void i_OnFilter(OSEntry *entry, const uint32_t cpos, const int32_t len)
         bool_t allocated = FALSE;
         params.text = cast_const(i_get_text(entry, &allocated, NULL), char_t);
         params.cpos = cpos;
-        params.len = len;
+        params.len = (int32_t)nins - (int32_t)ndel;
+        params.ndel = ndel;
+        params.nins = nins;
+        params.back = back;
         result.apply = FALSE;
         result.text[0] = '\0';
         result.cpos = UINT32_MAX;
@@ -173,7 +182,7 @@ static void i_OnFilter(OSEntry *entry, const uint32_t cpos, const int32_t len)
                 str_upd(&entry->text_update, result.text);
                 entry->select_start = (gint)cpos;
                 entry->select_end = entry->select_start;
-                g_idle_add((GSourceFunc)i_OnIdleUpdate, entry);
+                g_idle_add_full(G_PRIORITY_HIGH, (GSourceFunc)i_OnIdleUpdate, entry, NULL);
             }
         }
 
@@ -181,8 +190,23 @@ static void i_OnFilter(OSEntry *entry, const uint32_t cpos, const int32_t len)
         {
             entry->select_start = (gint)result.cpos;
             entry->select_end = entry->select_start;
-            g_idle_add((GSourceFunc)i_OnIdleUpdate, entry);
+            g_idle_add_full(G_PRIORITY_HIGH, (GSourceFunc)i_OnIdleUpdate, entry, NULL);
         }
+    }
+}
+
+/*---------------------------------------------------------------------------*/
+
+static void i_pending(OSEntry *entry, const uint32_t pos)
+{
+    cassert_no_null(entry);
+    if (entry->pending == FALSE)
+    {
+        entry->pending = TRUE;
+        entry->pend_back = FALSE;
+        entry->pend_pos = pos;
+        entry->pend_ndel = 0;
+        entry->pend_nins = 0;
     }
 }
 
@@ -190,18 +214,85 @@ static void i_OnFilter(OSEntry *entry, const uint32_t cpos, const int32_t len)
 
 static void i_OnInsert(GtkEditable *editable, gchar *new_text, gint new_text_length, gpointer position, OSEntry *entry)
 {
+    uint32_t nins = 0;
+    cassert_no_null(entry);
     cassert_no_null(position);
     unref(editable);
-    unref(new_text);
-    i_OnFilter(entry, (uint32_t)*cast(position, gint), (int32_t)new_text_length);
+    nins = (uint32_t)g_utf8_strlen(new_text, (gssize)new_text_length);
+    if (entry->launch_event == TRUE && nins > 0)
+    {
+        i_pending(entry, (uint32_t)*cast(position, gint));
+        entry->pend_nins += nins;
+    }
 }
 
 /*---------------------------------------------------------------------------*/
 
 static void i_OnDelete(GtkEditable *editable, gint start_pos, gint end_pos, OSEntry *entry)
 {
+    gint end = end_pos;
+    cassert_no_null(entry);
+    if (end < 0)
+        end = (gint)gtk_entry_get_text_length(GTK_ENTRY(entry->widget));
+
+    if (entry->launch_event == TRUE && end > start_pos)
+    {
+        if (entry->pending == FALSE)
+        {
+            gint st = 0, ed = 0;
+            i_pending(entry, (uint32_t)start_pos);
+            if (gtk_editable_get_selection_bounds(editable, &st, &ed) == FALSE)
+            {
+                if (gtk_editable_get_position(editable) == end)
+                    entry->pend_back = TRUE;
+            }
+        }
+
+        entry->pend_ndel += (uint32_t)(end - start_pos);
+    }
+}
+
+/*---------------------------------------------------------------------------*/
+
+static void i_flush(OSEntry *entry)
+{
+    uint32_t cpos = 0, ndel = 0, nins = 0;
+    bool_t back = FALSE;
+    cassert_no_null(entry);
+    cassert(entry->pending == TRUE);
+    cpos = entry->pend_pos + entry->pend_nins;
+    ndel = entry->pend_ndel;
+    nins = entry->pend_nins;
+    back = entry->pend_back;
+    entry->pending = FALSE;
+    if (nins > 0)
+        back = FALSE;
+    i_OnFilter(entry, cpos, ndel, nins, back);
+}
+
+/*---------------------------------------------------------------------------*/
+
+static gboolean i_OnIdleFlush(OSEntry *entry)
+{
+    cassert_no_null(entry);
+    if (entry->pending == TRUE)
+        i_flush(entry);
+    return FALSE;
+}
+
+/*---------------------------------------------------------------------------*/
+
+static void i_OnChanged(GtkEditable *editable, OSEntry *entry)
+{
+    cassert_no_null(entry);
     unref(editable);
-    i_OnFilter(entry, (uint32_t)start_pos, (int32_t)(start_pos - end_pos));
+    if (entry->pending == TRUE)
+    {
+        if (entry->pend_nins == 0)
+            g_idle_add_full(G_PRIORITY_HIGH, (GSourceFunc)i_OnIdleFlush, entry, NULL);
+        else
+            i_flush(entry);
+    }
 }
 
 /*---------------------------------------------------------------------------*/
@@ -209,9 +300,18 @@ static void i_OnDelete(GtkEditable *editable, gint start_pos, gint end_pos, OSEn
 static void i_OnBufferInsert(GtkTextBuffer *buffer, GtkTextIter *location, gchar *text, gint len, OSEntry *entry)
 {
     gint position = gtk_text_iter_get_offset(location);
+    uint32_t nins = (uint32_t)g_utf8_strlen(text, (gssize)len);
     unref(buffer);
-    unref(text);
-    i_OnFilter(entry, (uint32_t)position, (int32_t)len);
+    i_OnFilter(entry, (uint32_t)position, 0, nins, FALSE);
+}
+
+/*---------------------------------------------------------------------------*/
+
+static void i_OnBufferPreDelete(GtkTextBuffer *buffer, GtkTextIter *start, GtkTextIter *end, OSEntry *entry)
+{
+    cassert_no_null(entry);
+    unref(buffer);
+    entry->pend_ndel = (uint32_t)(gtk_text_iter_get_offset(end) - gtk_text_iter_get_offset(start));
 }
 
 /*---------------------------------------------------------------------------*/
@@ -219,9 +319,10 @@ static void i_OnBufferInsert(GtkTextBuffer *buffer, GtkTextIter *location, gchar
 static void i_OnBufferDelete(GtkTextBuffer *buffer, GtkTextIter *start, GtkTextIter *end, OSEntry *entry)
 {
     gint stpos = gtk_text_iter_get_offset(start);
+    cassert_no_null(entry);
     unref(buffer);
     unref(end);
-    i_OnFilter(entry, (uint32_t)stpos, INT32_MAX);
+    i_OnFilter(entry, (uint32_t)stpos, entry->pend_ndel, 0, FALSE);
 }
 
 /*---------------------------------------------------------------------------*/
@@ -261,14 +362,16 @@ static OSEntry *i_create(GtkWidget *widget, OSControl *control, const char_t *ty
 
     if (GTK_IS_ENTRY(widget) == TRUE)
     {
-        g_signal_connect_after(G_OBJECT(widget), "insert-text", G_CALLBACK(i_OnInsert), (gpointer)entry);
-        g_signal_connect_after(G_OBJECT(widget), "delete-text", G_CALLBACK(i_OnDelete), (gpointer)entry);
+        g_signal_connect(G_OBJECT(widget), "insert-text", G_CALLBACK(i_OnInsert), (gpointer)entry);
+        g_signal_connect(G_OBJECT(widget), "delete-text", G_CALLBACK(i_OnDelete), (gpointer)entry);
+        g_signal_connect(G_OBJECT(widget), "changed", G_CALLBACK(i_OnChanged), (gpointer)entry);
     }
     else
     {
         cassert(GTK_IS_TEXT_VIEW(widget) == TRUE);
         entry->buffer = gtk_text_view_get_buffer(GTK_TEXT_VIEW(widget));
         g_signal_connect_after(G_OBJECT(entry->buffer), "insert-text", G_CALLBACK(i_OnBufferInsert), (gpointer)entry);
+        g_signal_connect(G_OBJECT(entry->buffer), "delete-range", G_CALLBACK(i_OnBufferPreDelete), (gpointer)entry);
         g_signal_connect_after(G_OBJECT(entry->buffer), "delete-range", G_CALLBACK(i_OnBufferDelete), (gpointer)entry);
     }
 
@@ -383,9 +486,15 @@ void _osentry_text(OSEntry *entry, const char_t *text)
 #endif
     }
 
+    if (entry->has_focus == TRUE)
     {
-        int32_t len = (int32_t)str_len_c(text);
+        int32_t len = (int32_t)unicode_nchars(text, ekUTF8);
         _osentry_select(entry, len, len);
+    }
+    else
+    {
+        entry->select_start = INT32_MAX;
+        entry->select_end = INT32_MAX;
     }
 
     entry->launch_event = TRUE;
@@ -650,6 +759,9 @@ bool_t _osentry_resign_focus(OSEntry *entry)
         params.text = cast_const(i_get_text(entry, &allocated, &nchars), char_t);
         params.cpos = (uint32_t)entry->select_start;
         params.len = (int32_t)nchars;
+        params.ndel = 0;
+        params.nins = 0;
+        params.back = FALSE;
         listener_event_imp(entry->OnChange, ekGUI_EVENT_TXTCHANGE, cast(entry->control, void), cast(&params, void), cast(&lost_focus, void), tc(entry->type), "EvText", "bool_t");
         if (allocated)
             g_free(cast(params.text, gchar));

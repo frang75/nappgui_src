@@ -221,6 +221,14 @@ void combo_passmode(Combo *combo, const bool_t passmode)
 
 /*---------------------------------------------------------------------------*/
 
+void combo_mask(Combo *combo, const Mask *mask)
+{
+    cassert_no_null(combo);
+    _editimp_mask(combo->eimpl, mask);
+}
+
+/*---------------------------------------------------------------------------*/
+
 void combo_editable(Combo *combo, const bool_t is_editable)
 {
     cassert_no_null(combo);
