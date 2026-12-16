@@ -859,7 +859,7 @@ static void i_OnStats(Ctrl *ctrl, Event *e)
     avg /= (real32_t)n;
     pavg = h * (avg / i_MAX_STATS);
     pavg = p + h - pavg;
-    bstd_sprintf(tavg, sizeof(tavg), "%.2f", avg);
+    bstd_sprintf(tavg, sizeof(tavg), "%.2f", (real64_t)avg);
     draw_text_color(params->ctx, kTXTRED);
     draw_line_color(params->ctx, kTXTRED);
     draw_line(params->ctx, p - 2, pavg, params->width - p, pavg);

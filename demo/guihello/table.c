@@ -211,7 +211,7 @@ static void i_OnTableData(AppData *data, Event *e)
 
         case 4:
             cell->align = ekRIGHT;
-            bstd_sprintf(data->temp_string, sizeof(data->temp_string), "%.2f", 10.5f + (real32_t)pos->row);
+            bstd_sprintf(data->temp_string, sizeof(data->temp_string), "%.2f", (real64_t)(10.5f + (real32_t)pos->row));
             break;
 
         case 5:

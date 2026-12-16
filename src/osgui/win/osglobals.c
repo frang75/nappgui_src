@@ -63,7 +63,7 @@ color_t osglobals_color(const syscolor_t *color)
         real32_t r = (real32_t)((uint8_t)(c) / 255.f);
         real32_t g = (real32_t)((uint8_t)(c >> 8) / 255.f);
         real32_t b = (real32_t)((uint8_t)(c >> 16) / 255.f);
-        return (.21 * r + .72 * g + .07 * b) < .5 ? TRUE : FALSE;
+        return (.21f * r + .72f * g + .07f * b) < .5f ? TRUE : FALSE;
     }
 
     case ekSYSCOLOR_LABEL:

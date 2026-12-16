@@ -219,7 +219,7 @@ real64_t seg2d_point_sqdistd(const Seg2Dd *seg, const V2Dd *pnt, real64_t *t)
 template < typename real >
 static real i_sqdist(const Seg2D< real > *seg1, const Seg2D< real > *seg2, real *t1, real *t2)
 {
-    real min_sqdist = REAL32_MAX;
+    real min_sqdist = (real)REAL32_MAX;
     real sqdist;
     real lt1 = 0, lt2 = 0, ltt = 0;
     cassert_no_null(seg1);

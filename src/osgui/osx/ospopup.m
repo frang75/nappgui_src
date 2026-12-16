@@ -148,12 +148,12 @@ static void i_insert_elem(OSPopUp *popup, const char_t *text, const Image *image
 
     if (image != NULL)
     {
-        NSMenuItem *item = [lpopup itemAtIndex:pos];
         NSImage *nsimage = cast(image_native(image), NSImage);
+        item = [lpopup itemAtIndex:pos];
 #if defined(__ASSERTS__)
         {
             NSSize size = [nsimage size];
-            cassert(size.width == 16.f && size.height == 16.f);
+            cassert(size.width == 16 && size.height == 16);
         }
 #endif
         [item setImage:nsimage];
@@ -192,7 +192,7 @@ void ospopup_elem(OSPopUp *popup, const ctrl_op_t op, const uint32_t idx, const 
         if (image != NULL)
         {
             NSSize size = [cast(image_native(image), NSImage) size];
-            cassert(size.width == 16.f && size.height == 16.f);
+            cassert(size.width == 16 && size.height == 16);
         }
 #endif
 

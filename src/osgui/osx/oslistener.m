@@ -100,8 +100,8 @@ void _oslistener_mouse_enter(const NSView *view, NSEvent *theEvent, const OSScro
 
         if (scroll != NULL)
         {
-            params.x += _osscrolls_x_pos(scroll);
-            params.y += _osscrolls_y_pos(scroll);
+            params.x += (real32_t)_osscrolls_x_pos(scroll);
+            params.y += (real32_t)_osscrolls_y_pos(scroll);
         }
 
         listener_event(listeners->OnEnter, ekGUI_EVENT_ENTER, cast(view, OSView), &params, NULL, OSView, EvMouse, void);
@@ -139,8 +139,8 @@ void _oslistener_mouse_moved(const NSView *view, NSEvent *theEvent, const OSScro
 
             if (scroll != NULL)
             {
-                params.x += _osscrolls_x_pos(scroll);
-                params.y += _osscrolls_y_pos(scroll);
+                params.x += (real32_t)_osscrolls_x_pos(scroll);
+                params.y += (real32_t)_osscrolls_y_pos(scroll);
             }
 
             listener_event(listeners->OnMoved, ekGUI_EVENT_MOVED, cast(view, OSView), &params, NULL, OSView, EvMouse, void);
@@ -167,8 +167,8 @@ void _oslistener_mouse_down(const NSView *view, NSEvent *theEvent, const gui_mou
 
         if (scroll != NULL)
         {
-            params.x += _osscrolls_x_pos(scroll);
-            params.y += _osscrolls_y_pos(scroll);
+            params.x += (real32_t)_osscrolls_x_pos(scroll);
+            params.y += (real32_t)_osscrolls_y_pos(scroll);
         }
 
         listener_event(listeners->OnDown, ekGUI_EVENT_DOWN, cast(view, OSView), &params, NULL, OSView, EvMouse, void);
@@ -197,8 +197,8 @@ void _oslistener_mouse_up2(const NSView *view, NSEvent *theEvent, const gui_mous
 
         if (scroll != NULL)
         {
-            params.x += _osscrolls_x_pos(scroll);
-            params.y += _osscrolls_y_pos(scroll);
+            params.x += (real32_t)_osscrolls_x_pos(scroll);
+            params.y += (real32_t)_osscrolls_y_pos(scroll);
         }
 
         listener_event(OnUp, ekGUI_EVENT_UP, cast(view, OSView), &params, NULL, OSView, EvMouse, void);
@@ -225,8 +225,8 @@ void _oslistener_mouse_up(const NSView *view, NSEvent *theEvent, const gui_mouse
 
         if (scroll != NULL)
         {
-            params.x += _osscrolls_x_pos(scroll);
-            params.y += _osscrolls_y_pos(scroll);
+            params.x += (real32_t)_osscrolls_x_pos(scroll);
+            params.y += (real32_t)_osscrolls_y_pos(scroll);
         }
 
         if (listeners->OnUp != NULL)
@@ -258,8 +258,8 @@ void _oslistener_mouse_dragged2(const NSView *view, NSEvent *theEvent, const gui
 
         if (scroll != NULL)
         {
-            params.x += _osscrolls_x_pos(scroll);
-            params.y += _osscrolls_y_pos(scroll);
+            params.x += (real32_t)_osscrolls_x_pos(scroll);
+            params.y += (real32_t)_osscrolls_y_pos(scroll);
         }
 
         listener_event(OnDrag, ekGUI_EVENT_DRAG, cast(view, OSView), &params, NULL, OSView, EvMouse, void);
@@ -296,8 +296,8 @@ void _oslistener_scroll_whell(const NSView *view, NSEvent *theEvent, const OSScr
 
         if (scroll != NULL)
         {
-            params.x += _osscrolls_x_pos(scroll);
-            params.y += _osscrolls_y_pos(scroll);
+            params.x += (real32_t)_osscrolls_x_pos(scroll);
+            params.y += (real32_t)_osscrolls_y_pos(scroll);
         }
 
         listener_event(listeners->OnWheel, ekGUI_EVENT_WHEEL, cast(view, OSView), &params, NULL, OSView, EvWheel, void);

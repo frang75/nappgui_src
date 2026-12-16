@@ -429,6 +429,6 @@ void _osgui_groupbox_text(const NSRect *frame, const char_t *text)
 
     /* Text drawing */
     str = [NSString stringWithUTF8String:cast_const(text, char)];
-    textRect = NSMakeRect(frame->origin.x + kBOX_TEXT_OFFSET, frame->origin.y - (fheight + kBOX_TEXT_OFFSET / 2) / 2, frame->size.width - 2 * kBOX_TEXT_OFFSET, fheight);
-    [str drawWithRect:textRect options:NSStringDrawingUsesLineFragmentOrigin | NSStringDrawingTruncatesLastVisibleLine attributes:kGROUP_BOX_ATTRS];
+    textRect = NSMakeRect(frame->origin.x + kBOX_TEXT_OFFSET, frame->origin.y - ((CGFloat)fheight + kBOX_TEXT_OFFSET / 2) / 2, frame->size.width - 2 * kBOX_TEXT_OFFSET, (CGFloat)fheight);
+    [str drawWithRect:textRect options:(NSStringDrawingOptions)(NSStringDrawingUsesLineFragmentOrigin | NSStringDrawingTruncatesLastVisibleLine) attributes:kGROUP_BOX_ATTRS];
 }

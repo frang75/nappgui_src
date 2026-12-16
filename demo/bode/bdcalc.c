@@ -35,27 +35,27 @@ log(w), w, w^2, w^3, w^4, w^5, w^6, w^7, w^8, w^9, w^10, w^11, w^12, db(G), phn(
 
 #define PI 3.14159265f
 
-float _inferior=0.01f;  /* frecuencia inferior   */
-float _tabla[decadas*ppd][maxs+4];
+static float _inferior=0.01f;  /* frecuencia inferior   */
+static float _tabla[decadas*ppd][maxs+4];
 
-float _P[5];
-float _Q[9];
-float _K[3];
+static float _P[5];
+static float _Q[9];
+static float _K[3];
 
-float _a[4];   /* para numerador delay */
-float _b[4];   /* para denominador delay */
+static float _a[4];   /* para numerador delay */
+static float _b[4];   /* para denominador delay */
 
-float _e[3];   /* numerador PID */
-float _f[2];   /* denominador PID */
+static float _e[3];   /* numerador PID */
+static float _f[2];   /* denominador PID */
 
-float _C[10];  /* delay*P*control  */
-float _D[13];  /*  delay*Q*control  */
-float _Z[13];  /* denominador bucle cerrado */
+static float _C[10];  /* delay*P*control  */
+static float _D[13];  /*  delay*Q*control  */
+static float _Z[13];  /* denominador bucle cerrado */
 
-float _T;      /* periodo de simulacion */
-float _R;      /* retardo */
+static float _T;      /* periodo de simulacion */
+static float _R;      /* retardo */
 
-float _evolucion[N][2];
+static float _evolucion[N][2];
 
 /*---------------------------------------------------------------------------*/
 
@@ -278,7 +278,7 @@ static int evo(const float *C, const float *Z, const float T, float evolucion[N]
         evolucion[i][0]=(float)i*h;
         evolucion[i][1]=x0[0];
 
-        if ((evolucion[i][1]>100.0)||(evolucion[i][1]<-100.0))
+        if ((evolucion[i][1]>100.0f)||(evolucion[i][1]<-100.0f))
             return(i);
 
         /* nuevas c.i. */

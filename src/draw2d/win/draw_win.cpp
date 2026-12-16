@@ -1038,7 +1038,7 @@ void draw_text_extents(DCtx *ctx, const char_t *text, const real32_t refwidth, r
     xscale = font_xscale(ctx->font);
     layout.X = 0;
     layout.Y = 0;
-    layout.Width = (Gdiplus::REAL)(refwidth > 0 ? refwidth / xscale : 1e8);
+    layout.Width = (Gdiplus::REAL)(refwidth > 0 ? refwidth / xscale : 1e8f);
     layout.Height = 1e8;
     ctx->graphics->MeasureString(wtext, -1, ctx->ffont, layout, &out);
     *width = bmath_ceilf((real32_t)out.Width * xscale);

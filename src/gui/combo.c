@@ -229,6 +229,14 @@ void combo_mask(Combo *combo, const Mask *mask)
 
 /*---------------------------------------------------------------------------*/
 
+const Mask *combo_get_mask(const Combo *combo)
+{
+    cassert_no_null(combo);
+    return _editimp_get_mask(combo->eimpl);
+}
+
+/*---------------------------------------------------------------------------*/
+
 void combo_editable(Combo *combo, const bool_t is_editable)
 {
     cassert_no_null(combo);

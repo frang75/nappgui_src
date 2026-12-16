@@ -383,7 +383,7 @@ void osmenuitem_image(OSMenuItem *item, const Image *image)
 
 static ___INLINE GdkModifierType i_kmod(const uint32_t modifiers)
 {
-    GdkModifierType mod = 0;
+    GdkModifierType mod = (GdkModifierType)0;
     if (modifiers & ekMKEY_CONTROL)
         mod |= GDK_CONTROL_MASK;
     if (modifiers & ekMKEY_ALT)

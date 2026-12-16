@@ -152,7 +152,7 @@ static void i_set_real(GuiComponent *component, const real64_t value, const real
     {
     case ekGUI_TYPE_EDITBOX:
     {
-        if (value != REAL32_MAX && value != REAL64_MAX)
+        if (value != (real64_t)REAL32_MAX && value != REAL64_MAX)
         {
             char_t msg[64];
             bstd_sprintf(msg, 64, format, value);
@@ -167,7 +167,7 @@ static void i_set_real(GuiComponent *component, const real64_t value, const real
 
     case ekGUI_TYPE_SLIDER:
     {
-        if (value != REAL32_MAX && value != REAL64_MAX)
+        if (value != (real64_t)REAL32_MAX && value != REAL64_MAX)
         {
             real64_t norm = bmath_clampd((value - min) / (max - min), 0, 1);
             _slider_real32(cast(component, Slider), (real32_t)norm);
@@ -181,7 +181,7 @@ static void i_set_real(GuiComponent *component, const real64_t value, const real
 
     case ekGUI_TYPE_CUSTOMVIEW:
         cassert(str_equ_c(_view_subtype(cast(component, View)), "Label") == TRUE);
-        if (value != REAL32_MAX && value != REAL64_MAX)
+        if (value != (real64_t)REAL32_MAX && value != REAL64_MAX)
         {
             char_t msg[64];
             bstd_sprintf(msg, 64, format, value);

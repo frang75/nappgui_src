@@ -205,7 +205,7 @@
         #define cast_func(fptr, type) ((type)(void*)fptr)
     #elif defined(__WINDOWS__) && !defined(_MSC_VER)
         #define cast_func(fptr, type) ((type)(__int64)fptr)
-    #elif defined(__APPLE__) && __clang_major__ >= 17
+    #elif defined(__APPLE__) && defined(__clang_major__) && __clang_major__ >= 17
         #define cast_func(fptr, type) ((type)(void*)fptr)
     #else
         #define cast_func(fptr, type) ((type)fptr)

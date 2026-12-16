@@ -40,6 +40,18 @@ static const real64_t i_FADE_DURATION = .25;
 
 /*---------------------------------------------------------------------------*/
 
+static void i_set_opacity(GtkWidget *widget, const real64_t opacity)
+{
+#if GTK_CHECK_VERSION(3, 8, 0)
+    gtk_widget_set_opacity(widget, opacity);
+#else
+    unref(widget);
+    unref(opacity);
+#endif
+}
+
+/*---------------------------------------------------------------------------*/
+
 static void i_set_visible(OSScroll *scroll)
 {
     cassert_no_null(scroll);
@@ -116,7 +128,7 @@ static gboolean i_OnScrollEnter(GtkWidget *widget, GdkEventCrossing *event, OSSc
         gtk_widget_queue_resize(scroll->widget);
         scroll->is_hovering = TRUE;
         scroll->elapsed = 0;
-        gtk_widget_set_opacity(scroll->widget, 1);
+        i_set_opacity(scroll->widget, 1);
         i_resync(scroll);
     }
 
@@ -265,7 +277,7 @@ void _osscroll_visible(OSScroll *scroll, const bool_t visible)
         if (was_hidden == TRUE && scroll->is_overlay == TRUE)
         {
             scroll->elapsed = 0;
-            gtk_widget_set_opacity(scroll->widget, 1);
+            i_set_opacity(scroll->widget, 1);
         }
     }
     else
@@ -336,7 +348,7 @@ void _osscroll_sync(OSScroll *scroll)
         scroll->is_overlay = overlay;
 
         if (overlay == FALSE)
-            gtk_widget_set_opacity(scroll->widget, 1);
+            i_set_opacity(scroll->widget, 1);
     }
 
     {
@@ -366,7 +378,7 @@ void _osscroll_activity(OSScroll *scroll)
     if (scroll->is_overlay == TRUE)
     {
         scroll->elapsed = 0;
-        gtk_widget_set_opacity(scroll->widget, 1);
+        i_set_opacity(scroll->widget, 1);
     }
 }
 
@@ -381,7 +393,7 @@ bool_t _osscroll_transition(OSScroll *scroll, const real64_t prtime, const real6
     if (scroll->is_hovering == TRUE)
     {
         scroll->elapsed = 0;
-        gtk_widget_set_opacity(scroll->widget, 1);
+        i_set_opacity(scroll->widget, 1);
         return TRUE;
     }
 
@@ -394,12 +406,12 @@ bool_t _osscroll_transition(OSScroll *scroll, const real64_t prtime, const real6
     else if (scroll->elapsed < i_FADE_WAIT + i_FADE_DURATION)
     {
         real64_t alpha = 1. - (scroll->elapsed - i_FADE_WAIT) / i_FADE_DURATION;
-        gtk_widget_set_opacity(scroll->widget, alpha);
+        i_set_opacity(scroll->widget, alpha);
         return TRUE;
     }
     else
     {
-        gtk_widget_set_opacity(scroll->widget, 0);
+        i_set_opacity(scroll->widget, 0);
         return FALSE;
     }
 }

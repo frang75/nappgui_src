@@ -113,7 +113,7 @@ static void i_OnLabelClick(LPData *data, Event *e)
     Label *label = event_sender(e, Label);
     const EvMouse *p = event_params(e, EvMouse);
     const char_t *text = label_get_text(label);
-    textview_printf(data->view, "%s (%g, %g) %d %d\n", text, p->x, p->y, p->button, p->count);
+    textview_printf(data->view, "%s (%g, %g) %d %d\n", text, (real64_t)p->x, (real64_t)p->y, p->button, p->count);
     textview_scroll_caret(data->view);
 }
 

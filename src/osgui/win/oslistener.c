@@ -26,7 +26,7 @@
 #error This file is only for Windows
 #endif
 
-#if _MSC_VER > 1400
+#if !defined(_MSC_VER) || _MSC_VER > 1400
 #define MAPVK_VSC MAPVK_VSC_TO_VK_EX
 #else
 #define MAPVK_VSC 1

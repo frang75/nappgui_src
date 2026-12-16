@@ -17,25 +17,13 @@
 #if defined(_MSC_VER)
 #pragma pop_macro("Set")
 #pragma warning(pop)
-#pragma warning(disable : 4514)
-#pragma warning(default : 4625)
-#pragma warning(default : 4626)
-#pragma warning(default : 4668)
-#pragma warning(default : 4255)
-
-#if _MSC_VER > 1800
-#pragma warning(default : 4458)
-#endif
-
-#pragma warning(default : 4201)
-#pragma warning(default : 4548)
 #undef _CRT_SECURE_NO_WARNINGS
-#endif
 
-#if defined(__GNUC__)
+#elif defined(__clang__)
+#pragma clang diagnostic pop
 
+#elif defined(__GNUC__)
 #if (__GNUC__ > 4 || (__GNUC__ == 4 && __GNUC_MINOR__ >= 6))
-/* Was added in GCC 4.6 */
 #pragma GCC diagnostic pop
 #else
 #pragma GCC diagnostic warning "-Wall"
@@ -43,8 +31,4 @@
 #pragma GCC diagnostic warning "-Wswitch-default"
 #endif
 
-#endif
-
-#if defined(__clang__)
-#pragma GCC diagnostic pop
 #endif

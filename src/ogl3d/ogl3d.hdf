@@ -10,6 +10,9 @@
 
 /* OGL3D library import/export */
 
+#ifndef __OGL3D_HDF__
+#define __OGL3D_HDF__
+
 /* clang-format off */
 
 #if defined(NAPPGUI_SHARED)
@@ -47,3 +50,5 @@
 #endif
 
 /* clang-format on */
+
+#endif

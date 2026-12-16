@@ -48,10 +48,6 @@ struct i_children_t
 
 /*---------------------------------------------------------------------------*/
 
-static const unicode_t i_SYSTEM_FORMAT = ekUTF16;
-
-/*---------------------------------------------------------------------------*/
-
 static void i_init(OSControl *control, const DWORD dwExStyle, const DWORD dwStyle, const LPCWSTR lpClassName, int nWidth, int nHeight, WNDPROC wndProc, HWND parent_window)
 {
     HINSTANCE instance = _osgui_instance();
@@ -99,7 +95,7 @@ void _oscontrol_init(OSControl *control, const DWORD dwExStyle, const DWORD dwSt
 
 void _oscontrol_init_hidden(OSControl *control, const DWORD dwExStyle, const DWORD dwStyle, const LPCWSTR lpClassName, int nWidth, int nHeight, WNDPROC wndProc, HWND parent_window)
 {
-    i_init(control, dwExStyle, dwStyle & ~WS_VISIBLE, lpClassName, nWidth, nHeight, wndProc, parent_window);
+    i_init(control, dwExStyle, dwStyle & ~(DWORD)WS_VISIBLE, lpClassName, nWidth, nHeight, wndProc, parent_window);
 }
 
 /*---------------------------------------------------------------------------*/

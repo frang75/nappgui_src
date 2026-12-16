@@ -141,7 +141,7 @@ static void i_draw_shapes(DCtx *ctx, const bool_t grad)
     i_draw_shapes_row(ctx, grad ? ekSKFILL : ekFILL, &origin);
     t2d_movef(&origin, &origin, 0, 100);
     draw_matrixf(ctx, &origin);
-    i_draw_shapes_row(ctx, grad ? ekSKFILL : ekSKFILL, &origin);
+    i_draw_shapes_row(ctx, ekSKFILL, &origin);
     t2d_movef(&origin, &origin, 0, 100);
     draw_matrixf(ctx, &origin);
     i_draw_shapes_row(ctx, grad ? ekSKFILL : ekFILLSK, &origin);

@@ -119,11 +119,12 @@ bool_t _oswindow_hotkey_process(OSWindow *window, ArrSt(OSHotKey) *hotkeys, cons
             if (key == hotkey->key && modifiers == hotkey->modifiers)
             {
                 EvKey params;
+                bool_t processed = TRUE;
                 cassert_no_null(hotkey->listener);
                 params.key = hotkey->key;
                 params.modifiers = hotkey->modifiers;
-                listener_event(hotkey->listener, ekGUI_EVENT_KEYDOWN, window, &params, NULL, OSWindow, EvKey, void);
-                return TRUE;
+                listener_event(hotkey->listener, ekGUI_EVENT_KEYDOWN, window, &params, &processed, OSWindow, EvKey, bool_t);
+                return processed;
             }
         arrst_end()
     }

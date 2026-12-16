@@ -73,10 +73,8 @@ if (WIN32)
         nap_msvc_flags(${CMAKE_RUNTIME_LIBRARY})
 
         # msvc definitions
-        nap_msvc_warnings(msvcWarnList)
-        string(REPLACE ";" " " msvcWarnList "${msvcWarnList}")
-        string(REGEX REPLACE "/W[1-3]" "" CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /fp:fast ${msvcWarnList}")
-        string(REGEX REPLACE "/W[1-3]" "" CMAKE_C_FLAGS "${CMAKE_C_FLAGS} /fp:fast ${msvcWarnList}")
+        set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /fp:fast")
+        set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} /fp:fast")
         add_definitions(-DUNICODE -D_UNICODE /nologo)
 
         # For Non-Visual Studio generators
@@ -378,6 +376,9 @@ else()
     message(FATAL_ERROR "Unknown Platform (${CMAKE_SYSTEM_NAME})")
 
 endif()
+
+include(${NAPPGUI_ROOT_PATH}/prj/NAppWarnings.cmake)
+nap_warnings()
 
 set(CMAKE_PACKAGE_ID "${CMAKE_COMPILER_TOOLSET}_${CMAKE_ARCHITECTURE}")
 

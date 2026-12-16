@@ -137,9 +137,9 @@ static void i_system_metrics(NONCLIENTMETRICS *metrics)
 
     metrics->cbSize = sizeof(NONCLIENTMETRICS);
 
-#if _MSC_VER > 1400
+#if !defined(_MSC_VER) || _MSC_VER > 1400
     if (osbs_windows() <= ekWIN_XP)
-        metrics->cbSize -= sizeof(metrics->iPaddedBorderWidth);
+        metrics->cbSize -= (UINT)sizeof(metrics->iPaddedBorderWidth);
 #endif
 
     if (i_SystemParametersInfoForDpi != NULL)

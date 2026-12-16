@@ -236,9 +236,9 @@ static void i_file_date(FILETIME *ftime, Date *date)
     ok = FileTimeToLocalFileTime(ftime, &ft);
     FileTimeToSystemTime(&ft, &st);
     cassert_unref(ok == TRUE, ok);
-    date->wday = (week_day_t)st.wDayOfWeek;
+    date->wday = (uint8_t)st.wDayOfWeek;
     date->mday = (uint8_t)st.wDay;
-    date->month = (month_t)st.wMonth;
+    date->month = (uint8_t)st.wMonth;
     date->year = (int16_t)st.wYear;
     date->hour = (uint8_t)st.wHour;
     date->minute = (uint8_t)st.wMinute;

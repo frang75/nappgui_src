@@ -503,7 +503,7 @@ static LRESULT CALLBACK i_WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lPa
             {
                 /* Accelerator from button */
                 OSControl *control = cast(GetWindowLongPtr(ahwnd, GWLP_USERDATA), OSControl);
-                DWORD nwParam = MAKELONG(cmd, BN_CLICKED);
+                DWORD nwParam = (DWORD)MAKELONG(cmd, BN_CLICKED);
                 /* Simulates the click hightlight */
                 SendMessage(control->hwnd, BM_SETSTATE, 1, 0);
                 SendMessage(control->hwnd, WM_PAINT, 0, 0);

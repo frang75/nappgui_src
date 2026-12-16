@@ -201,7 +201,7 @@ static NSImage *i_image_from_view(NSView *view, NSRect *pixrect)
         NSInteger x0 = w, x1 = 0, yy0 = h, yy1 = 0;
         unsigned char *pixplanes[5] = {NULL, NULL, NULL, NULL, NULL};
         uint32_t *buffer = NULL;
-        CGFloat scale = w / rect.size.width;
+        CGFloat scale = (CGFloat)w / rect.size.width;
         NSInteger i = 0, j = 0;
         cassert([irep bitsPerPixel] == 32);
         [irep getBitmapDataPlanes:pixplanes];

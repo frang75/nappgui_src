@@ -195,7 +195,7 @@ static GtkTextTag *i_tag_attribs(OSText *view)
         GtkJustification justif = _oscontrol_justification(view->align);
         GValue gvalue = G_VALUE_INIT;
         g_value_init(&gvalue, GTK_TYPE_JUSTIFICATION);
-        g_value_set_enum(&gvalue, justif);
+        g_value_set_enum(&gvalue, (gint)justif);
         g_object_set_property(G_OBJECT(tag), "justification-set", &gtrue);
         g_object_set_property(G_OBJECT(tag), "justification", &gvalue);
         g_value_unset(&gvalue);

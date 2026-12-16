@@ -36,6 +36,8 @@ void _editimp_text(EditImp *edit, const char_t *text);
 
 void _editimp_mask(EditImp *edit, const Mask *mask);
 
+const Mask *_editimp_get_mask(const EditImp *edit);
+
 void _editimp_font(EditImp *edit, const Font *font);
 
 void _editimp_passmode(EditImp *edit, const bool_t passmode);

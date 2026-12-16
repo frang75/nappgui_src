@@ -424,7 +424,7 @@ void osapp_task_imp(void *data, const real32_t updtime, FPtr_task_main func_task
     task->osapp = app->osapp;
     task->thread = NULL;
     task->data = data;
-    task->updtime = updtime <= 0 && func_task_update ? .04 : updtime;
+    task->updtime = updtime <= 0 && func_task_update ? .04 : (real64_t)updtime;
     task->lastupd = 0.;
     task->func_main = func_task_main;
     task->func_update = func_task_update;

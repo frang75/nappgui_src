@@ -197,7 +197,7 @@ static void i_OnSlider(App *app, Event *e)
     const EvSlider *p = event_params(e, EvSlider);
     real64_t st = i_FCT - 1;
     real64_t ed = i_FCT + 1;
-    app->fct = ((ed - st) * p->pos) + st;
+    app->fct = ((ed - st) * (real64_t)p->pos) + st;
     i_image(app);
 }
 

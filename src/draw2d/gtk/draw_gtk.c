@@ -289,7 +289,7 @@ void draw_line_width(DCtx *ctx, const real32_t width)
         int i;
 
         for (i = 0; i < ctx->dash_count; ++i)
-            p[i] = ctx->line_dash[i] * width;
+            p[i] = ctx->line_dash[i] * (double)width;
 
         cairo_set_dash(ctx->cairo, p, ctx->dash_count, 0.);
     }
@@ -430,10 +430,10 @@ void draw_rndrect(DCtx *ctx, const drawop_t op, const real32_t x, const real32_t
     if (ctx->raster_mode == TRUE)
         i_set_real2d_mode(ctx);
     cairo_new_sub_path(ctx->cairo);
-    cairo_arc(ctx->cairo, x + width - radius, y + radius, radius, -HALF_PI, 0);
-    cairo_arc(ctx->cairo, x + width - radius, y + height - radius, radius, 0, HALF_PI);
-    cairo_arc(ctx->cairo, x + radius, y + height - radius, radius, HALF_PI, 2. * HALF_PI);
-    cairo_arc(ctx->cairo, x + radius, y + radius, radius, 2. * HALF_PI, 3. * HALF_PI);
+    cairo_arc(ctx->cairo, (double)(x + width - radius), (double)(y + radius), (double)radius, -HALF_PI, 0);
+    cairo_arc(ctx->cairo, (double)(x + width - radius), (double)(y + height - radius), (double)radius, 0, HALF_PI);
+    cairo_arc(ctx->cairo, (double)(x + radius), (double)(y + height - radius), (double)radius, HALF_PI, 2. * HALF_PI);
+    cairo_arc(ctx->cairo, (double)(x + radius), (double)(y + radius), (double)radius, 2. * HALF_PI, 3. * HALF_PI);
     cairo_close_path(ctx->cairo);
     i_draw(ctx, op);
 }
@@ -454,7 +454,7 @@ void draw_circle(DCtx *ctx, const drawop_t op, const real32_t x, const real32_t 
 void draw_ellipse(DCtx *ctx, const drawop_t op, const real32_t x, const real32_t y, const real32_t radx, const real32_t rady)
 {
     double dy = (double)(rady / radx);
-    double ny = y / dy;
+    double ny = (double)y / dy;
     cassert_no_null(ctx);
     if (ctx->raster_mode == TRUE)
         i_set_real2d_mode(ctx);
@@ -670,13 +670,13 @@ static bool_t i_begin_text(DCtx *ctx, const char_t *text, const real32_t x, cons
 
         case ekCENTER:
             nx = (double)((int)x - (w / 2));
-            if (trimmed == TRUE && ctx->text_width > w)
+            if (trimmed == TRUE && ctx->text_width > (real32_t)w)
                 nx -= (double)((ctx->text_width - (real32_t)w) / 2);
             break;
 
         case ekRIGHT:
             nx = (double)((int)x - w);
-            if (trimmed == TRUE && ctx->text_width > w)
+            if (trimmed == TRUE && ctx->text_width > (real32_t)w)
                 nx -= (double)(ctx->text_width - (real32_t)w);
             break;
 
@@ -716,7 +716,7 @@ static bool_t i_begin_text(DCtx *ctx, const char_t *text, const real32_t x, cons
 
     cairo_move_to(ctx->cairo, nx, ny);
     cairo_translate(ctx->cairo, nx, ny);
-    cairo_scale(ctx->cairo, xscale, 1);
+    cairo_scale(ctx->cairo, (double)xscale, 1);
     cairo_translate(ctx->cairo, -nx, -ny);
     return draw_text;
 }

@@ -875,6 +875,35 @@ void listbox_set_elem(ListBox *listbox, const uint32_t index, const char_t *text
 
 /*---------------------------------------------------------------------------*/
 
+void listbox_ins_elem(ListBox *listbox, const uint32_t index, const char_t *text, const Image *image)
+{
+    LData *data = view_get_data(cast(listbox, View), LData);
+    const char_t *ltext = NULL;
+    const Image *limage = NULL;
+    PElem *elem = NULL;
+    cassert_no_null(data);
+    elem = arrst_insert_n0(data->elems, index, 1, PElem);
+    ltext = _gui_respack_text(text, &elem->resid);
+    limage = _gui_respack_image((const ResId)image, NULL);
+    elem->text = str_c(ltext);
+    elem->color = kCOLOR_DEFAULT;
+
+    if (limage != NULL)
+    {
+        elem->image = image_copy(limage);
+        elem->imgwidth = image_width(limage);
+        elem->imgheight = image_height(limage);
+    }
+
+    if (data->selected != UINT32_MAX && data->selected >= index)
+        data->selected += 1;
+
+    i_document_size(data);
+    view_update(cast(listbox, View));
+}
+
+/*---------------------------------------------------------------------------*/
+
 void listbox_del_elem(ListBox *listbox, const uint32_t index)
 {
     LData *data = view_get_data(cast(listbox, View), LData);

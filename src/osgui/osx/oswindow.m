@@ -12,8 +12,10 @@
 
 #include "osbutton_osx.inl"
 #include "oscontrol_osx.inl"
+#include "osedit_osx.inl"
 #include "osgui_osx.inl"
 #include "ospanel_osx.inl"
+#include "ostext_osx.inl"
 #include "osview_osx.inl"
 #include "oswindow_osx.inl"
 #include "../oswindow.h"
@@ -175,7 +177,7 @@ static bool_t i_is_maximized(OSXWindow *window)
         NSRect frame, content_frame;
         EvSize params;
         EvSize result;
-        frame = NSMakeRect(0.f, 0.f, frameSize.width, frameSize.height);
+        frame = NSMakeRect(0, 0, frameSize.width, frameSize.height);
         content_frame = [window contentRectForFrameRect:frame];
         params.width = (real32_t)content_frame.size.width;
         params.height = (real32_t)content_frame.size.height;
@@ -187,7 +189,7 @@ static bool_t i_is_maximized(OSXWindow *window)
          * OpenGL content, which could cause flickering.  (non-OpenGL content
          * includes the title bar and drawing done by the app with other APIs)
          */
-#if defined(MAC_OS_VERSION_15_0) && MAC_OS_X_VERSION_MIN_REQUIRED >= MAC_OS_X_VERSION_15
+#if defined(MAC_OS_VERSION_15_0) && MAC_OS_X_VERSION_MIN_REQUIRED >= MAC_OS_VERSION_15_0
         /* 'disableScreenUpdatesUntilFlush' is deprecated: first deprecated in macOS 15.0
          * This method does not do anything and should not be called.
          */
@@ -197,7 +199,7 @@ static bool_t i_is_maximized(OSXWindow *window)
 
         listener_event(self->OnResize, ekGUI_EVENT_WND_SIZING, cast(window, OSWindow), &params, &result, OSWindow, EvSize, EvSize);
         listener_event(self->OnResize, ekGUI_EVENT_WND_SIZE, cast(window, OSWindow), &result, NULL, OSWindow, EvSize, void);
-        frame = [window frameRectForContentRect:NSMakeRect(0.f, 0.f, (CGFloat)result.width, (CGFloat)result.height)];
+        frame = [window frameRectForContentRect:NSMakeRect(0, 0, (CGFloat)result.width, (CGFloat)result.height)];
         return frame.size;
     }
     else
@@ -505,7 +507,7 @@ OSWindow *oswindow_create(const uint32_t flags)
     window->resize_event = YES;
     window->flags = flags;
     window->role = ENUM_MAX(gui_role_t);
-    window->alpha = .5f;
+    window->alpha = (CGFloat).5;
     window->hotkeys = NULL;
     window->text_editor = nil;
     window->current_focus = nil;
@@ -849,7 +851,7 @@ void oswindow_launch_overlay(OSWindow *window, OSWindow *parent_window, const re
     OSXWindow *lwindow = cast(window, OSXWindow);
     OSXWindow *lparent = cast(parent_window, OSXWindow);
     real32_t width, height;
-    real32_t local_x, local_y;
+    real32_t local_x = 0, local_y = 0;
     real32_t screen_x, screen_y;
     cassert_no_null(lwindow);
     cassert_no_null(lparent);

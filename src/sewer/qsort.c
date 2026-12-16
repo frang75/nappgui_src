@@ -327,3 +327,5 @@ void _qsort_ex(const void *data, const uint32_t total_elems, const uint32_t size
         }
     }
 }
+
+#include "warn.hxx"

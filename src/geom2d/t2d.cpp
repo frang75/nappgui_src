@@ -35,12 +35,12 @@ void t2d_tod(T2Dd *dest, const T2Df *src)
 {
     cassert_no_null(dest);
     cassert_no_null(src);
-    dest->i.x = src->i.x;
-    dest->i.y = src->i.y;
-    dest->j.x = src->j.x;
-    dest->j.y = src->j.y;
-    dest->p.x = src->p.x;
-    dest->p.y = src->p.y;
+    dest->i.x = (real64_t)src->i.x;
+    dest->i.y = (real64_t)src->i.y;
+    dest->j.x = (real64_t)src->j.x;
+    dest->j.y = (real64_t)src->j.y;
+    dest->p.x = (real64_t)src->p.x;
+    dest->p.y = (real64_t)src->p.y;
 }
 
 ///*---------------------------------------------------------------------------*/
@@ -457,13 +457,13 @@ static void i_decompose(const T2D< real > *t2d, V2D< real > *pos, real *angle, V
     if (sc != NULL)
     {
         const real hpi = BMath< real >::kPI / 2;
-        if (BMath< real >::abs(a - hpi) < .0001)
+        if (BMath< real >::abs(a - hpi) < (real).0001)
         {
             a = hpi;
             sc->x = t2d->i.y;
             sc->y = -t2d->j.x;
         }
-        else if (BMath< real >::abs(a + hpi) < .0001)
+        else if (BMath< real >::abs(a + hpi) < (real).0001)
         {
             a = -hpi;
             sc->x = -t2d->i.y;

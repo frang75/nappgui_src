@@ -351,7 +351,7 @@ static gboolean i_OnPushDraw(GtkWidget *widget, cairo_t *cr, OSButton *button)
     unref(cr);
     unref(button);
     if (button->is_default == TRUE)
-        gtk_widget_set_state_flags(widget, GTK_STATE_FLAG_PRELIGHT | GTK_STATE_FLAG_FOCUSED, FALSE);
+        gtk_widget_set_state_flags(widget, (GtkStateFlags)(GTK_STATE_FLAG_PRELIGHT | GTK_STATE_FLAG_FOCUSED), FALSE);
     return FALSE;
 }
 
@@ -449,7 +449,7 @@ static gboolean i_OnButtonDraw(GtkWidget *widget, cairo_t *cr, OSButton *button)
             if (draw_text == TRUE)
             {
                 cwidth += imgwidth + (real32_t)kBUTTON_IMAGE_SEP;
-                cairo_translate(cr, imgwidth + (real32_t)kBUTTON_IMAGE_SEP, 0);
+                cairo_translate(cr, (double)(imgwidth + (real32_t)kBUTTON_IMAGE_SEP), 0);
             }
             else
             {
@@ -458,11 +458,11 @@ static gboolean i_OnButtonDraw(GtkWidget *widget, cairo_t *cr, OSButton *button)
         }
 
         if (ellipsized == TRUE)
-            cairo_translate(cr, 0, ((bheight - button->theight) / 2));
+            cairo_translate(cr, 0, (double)((bheight - button->theight) / 2));
         else
-            cairo_translate(cr, (bwidth - cwidth) / 2, ((bheight - (draw_text == TRUE ? button->theight : 0.f)) / 2));
+            cairo_translate(cr, (double)((bwidth - cwidth) / 2), (double)((bheight - (draw_text == TRUE ? button->theight : 0.f)) / 2));
 
-        cairo_scale(cr, font_xscale(button->font), 1);
+        cairo_scale(cr, (double)font_xscale(button->font), 1);
         cairo_move_to(cr, 0, 0);
 
         if (draw_text == TRUE)
@@ -476,7 +476,7 @@ static gboolean i_OnButtonDraw(GtkWidget *widget, cairo_t *cr, OSButton *button)
             real32_t imgh = (real32_t)image_height(button->image);
             real32_t xpos = (draw_text == TRUE) ? -(imgw + (real32_t)kBUTTON_IMAGE_SEP) : 0.f;
             real32_t ypos = (draw_text == TRUE) ? (button->theight - imgh) / 2 : 0.f;
-            gdk_cairo_set_source_pixbuf(cr, pixbuf, xpos, ypos);
+            gdk_cairo_set_source_pixbuf(cr, pixbuf, (double)xpos, (double)ypos);
             cairo_paint(cr);
         }
 
@@ -504,7 +504,7 @@ static gboolean i_OnButtonDraw(GtkWidget *widget, cairo_t *cr, OSButton *button)
         if (draw_text == TRUE)
         {
             cairo_save(cr);
-            cairo_translate(cr, tx, ty);
+            cairo_translate(cr, (double)tx, (double)ty);
             cairo_move_to(cr, 0, 0);
             pango_cairo_show_layout(cr, layout);
             cairo_restore(cr);
@@ -513,7 +513,7 @@ static gboolean i_OnButtonDraw(GtkWidget *widget, cairo_t *cr, OSButton *button)
         if (imgwidth > 0.f)
         {
             GdkPixbuf *pixbuf = cast(image_native(button->image), GdkPixbuf);
-            gdk_cairo_set_source_pixbuf(cr, pixbuf, imgx, imgy);
+            gdk_cairo_set_source_pixbuf(cr, pixbuf, (double)imgx, (double)imgy);
             cairo_paint(cr);
         }
     }
@@ -1130,7 +1130,7 @@ void _osbutton_set_default(OSButton *button, const bool_t is_default)
         {
             button->is_default = is_default;
             if (is_default == FALSE)
-                gtk_widget_unset_state_flags(button->control.widget, GTK_STATE_FLAG_PRELIGHT | GTK_STATE_FLAG_FOCUSED);
+                gtk_widget_unset_state_flags(button->control.widget, (GtkStateFlags)(GTK_STATE_FLAG_PRELIGHT | GTK_STATE_FLAG_FOCUSED));
 
             gtk_widget_queue_draw(button->control.widget);
         }

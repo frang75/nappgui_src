@@ -30,16 +30,20 @@
     - `date_month_days()`
     - `date_to_days()`
     - `date_from_days()`
-- Text masks. [Doc](https://www.nappgui.com/en/core/mask.html). [Commit]().
+- Text masks. [Doc](https://www.nappgui.com/en/core/mask.html). [Commit](https://github.com/frang75/nappgui_src/commit/b5b5082a9f21dfe68f3ee7ccfe09a1887cb133bb).
     - `edit_mask()`.
+    - `edit_get_mask()`.
     - `combo_mask()`.
+    - `combo_get_mask()`.
     - New type: `Mask`.
-- `date_from_format()`. [Doc](https://www.nappgui.com/en/core/date.html). [Commit]().
-- Edit details in `EvText`. [Doc](https://www.nappgui.com/en/gui/edit.html). [Commit]().
+- `date_from_format()`. [Doc](https://www.nappgui.com/en/core/date.html). [Commit](https://github.com/frang75/nappgui_src/commit/b5b5082a9f21dfe68f3ee7ccfe09a1887cb133bb).
+- Edit details in `EvText`. [Doc](https://www.nappgui.com/en/gui/edit.html). [Commit](https://github.com/frang75/nappgui_src/commit/b5b5082a9f21dfe68f3ee7ccfe09a1887cb133bb).
     - `EvText::ndel`.
     - `EvText::nins`.
     - `EvText::back`.
-- `imageview_tooltip()`. [Commit]().
+- `imageview_tooltip()`. [Commit](https://github.com/frang75/nappgui_src/commit/b5b5082a9f21dfe68f3ee7ccfe09a1887cb133bb).
+- `dateview_get_font()`. [Commit]().
+- `listbox_ins_elem()`. [Commit]().
 
 ### Fixed
 
@@ -53,8 +57,9 @@
 - Issue in `label_trim()` with `ekELLIPNONE`. [Commit](https://github.com/frang75/nappgui_src/commit/7865f5347dab73d1d3bf0faa301697657fd9ab21).
 - Data binding in TableView, ComboBox, ListBox. [Commit](https://github.com/frang75/nappgui_src/commit/8b5a915826474575dfec22675dcbc240d7fe0fa3).
 - Buffer overflow in `unicode_convers()` with CJK font names in Win32. [Issue](https://github.com/frang75/nappgui_src/issues/309). [Commit](https://github.com/frang75/nappgui_src/commit/67d0b470085fc1222d83b26b332004d02b1ad199).
-- TableView without header draws an extra grid line at the top. [Issue](https://github.com/frang75/nappgui_src/issues/299). [Commit]().
-- ListBox item text not centered with images after `listbox_font()`. [Issue](https://github.com/frang75/nappgui_src/issues/296). [Commit]().
+- TableView without header draws an extra grid line at the top. [Issue](https://github.com/frang75/nappgui_src/issues/299). [Commit](https://github.com/frang75/nappgui_src/commit/f4c654cc4e9e3e29f3db6604d9ccb9779bd1cb84).
+- ListBox item text not centered with images after `listbox_font()`. [Issue](https://github.com/frang75/nappgui_src/issues/296). [Commit](https://github.com/frang75/nappgui_src/commit/f4c654cc4e9e3e29f3db6604d9ccb9779bd1cb84).
+- Hotkeys can pass the key press to the focused control. [Doc](https://www.nappgui.com/en/gui/window.html). [Commit]().
 
 ### Build System
 

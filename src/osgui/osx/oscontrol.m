@@ -485,12 +485,12 @@ static BOOL i_check_control_frame(NSView *object)
         NSRect object_frame;
         parent_frame = [[object superview] frame];
         object_frame = [object frame];
-        cassert(parent_frame.origin.x >= 0.f);
-        cassert(parent_frame.origin.y >= 0.f);
-        cassert(parent_frame.size.width >= 0.f);
-        cassert(parent_frame.size.height >= 0.f);
-        cassert(object_frame.origin.x >= 0.f);
-        cassert(object_frame.origin.y >= 0.f);
+        cassert(parent_frame.origin.x >= 0);
+        cassert(parent_frame.origin.y >= 0);
+        cassert(parent_frame.size.width >= 0);
+        cassert(parent_frame.size.height >= 0);
+        cassert(object_frame.origin.x >= 0);
+        cassert(object_frame.origin.y >= 0);
     }
     return YES;
 }

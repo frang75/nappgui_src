@@ -452,8 +452,9 @@ BOOL _ostextfield_should_change(OSTextField *field, id object, Class superclass,
 
     if (method != NULL)
     {
+        IMP imp = method_getImplementation(method);
         BOOL (*func)
-        (id, SEL, NSTextView *, NSRange, NSString *) = (BOOL(*)(id, SEL, NSTextView *, NSRange, NSString *))method_getImplementation(method);
+        (id, SEL, NSTextView *, NSRange, NSString *) = (BOOL(*)(id, SEL, NSTextView *, NSRange, NSString *))(void (*)(void))imp;
         return func(object, sel, view, range, string);
     }
 
@@ -669,17 +670,17 @@ void _ostextfield_select(OSTextField *field, const int32_t start, const int32_t 
     /* Select from position to the end */
     else if (start > 0 && end == -1)
     {
-        field->select = NSMakeRange(start, NSIntegerMax);
+        field->select = NSMakeRange((NSUInteger)start, NSIntegerMax);
     }
     /* Deselect all and move the caret */
     else if (start == end)
     {
-        field->select = NSMakeRange(start, 0);
+        field->select = NSMakeRange((NSUInteger)start, 0);
     }
     /* Select from start to end */
     else
     {
-        field->select = NSMakeRange(start, end - start);
+        field->select = NSMakeRange((NSUInteger)start, (NSUInteger)(end - start));
     }
 
     if (i_has_focus(i_impl(field)) == TRUE)

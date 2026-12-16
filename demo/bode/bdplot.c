@@ -627,7 +627,7 @@ void plot_draw_graph1(Plot *plot, DCtx *ctx, const real32_t width, const real32_
         draw_fill_color(ctx, plot->colgrap11);
         draw_text_color(ctx, plot->colgrap11);
         draw_circle(ctx, ekFILL, db_canvas_point.x, height - db_canvas_point.y, 4);
-        bstd_sprintf(text, sizeof(text), "%.3f", db_point.y);
+        bstd_sprintf(text, sizeof(text), "%.3f", (real64_t)db_point.y);
         draw_text_align(ctx, align, ekBOTTOM);
         draw_text(ctx, text, db_canvas_point.x, height - db_canvas_point.y);
     }
@@ -639,7 +639,7 @@ void plot_draw_graph1(Plot *plot, DCtx *ctx, const real32_t width, const real32_
         draw_fill_color(ctx, plot->colgrap21);
         draw_text_color(ctx, plot->colgrap21);
         draw_circle(ctx, ekFILL, phase_canvas_point.x, height - phase_canvas_point.y, 4);
-        bstd_sprintf(text, sizeof(text), "%.3f", phase_point.y);
+        bstd_sprintf(text, sizeof(text), "%.3f", (real64_t)phase_point.y);
         draw_text_align(ctx, align, ekBOTTOM);
         draw_text(ctx, text, phase_canvas_point.x, height - phase_canvas_point.y);
     }
@@ -674,7 +674,7 @@ void plot_draw_graph1(Plot *plot, DCtx *ctx, const real32_t width, const real32_
             align_t align = db_canvas_point.x < width / 2 ? ekLEFT : ekRIGHT;
             p0.x = bmath_roundf(db_canvas_point.x);
             p0.y = height - (iframe.pos.y + 30.f);
-            bstd_sprintf(text, sizeof(text), "%.3f", db_point.x);
+            bstd_sprintf(text, sizeof(text), "%.3f", (real64_t)db_point.x);
             draw_text_align(ctx, align, ekTOP);
         }
 
@@ -692,7 +692,7 @@ void plot_draw_graph1(Plot *plot, DCtx *ctx, const real32_t width, const real32_
                 p0.x = bmath_roundf(canvas_x);
                 p1.x = p0.x;
                 draw_line(ctx, p0.x, p0.y, p1.x, p1.y);
-                bstd_sprintf(text, sizeof(text), "%.1f", graph_x);
+                bstd_sprintf(text, sizeof(text), "%.1f", (real64_t)graph_x);
                 draw_text(ctx, text, p0.x, p0.y);
             }
             else
@@ -718,7 +718,7 @@ void plot_draw_graph1(Plot *plot, DCtx *ctx, const real32_t width, const real32_
                 p1.y = p0.y;
                 draw_line(ctx, p0.x, p0.y, p1.x, p1.y);
                 p0.x -= 2.f;
-                bstd_sprintf(text, sizeof(text), "%.0f", graph_y);
+                bstd_sprintf(text, sizeof(text), "%.0f", (real64_t)graph_y);
                 draw_text(ctx, text, p0.x, p0.y);
                 p0.x = iframe.pos.x;
             }
@@ -744,7 +744,7 @@ void plot_draw_graph1(Plot *plot, DCtx *ctx, const real32_t width, const real32_
                 p0.y = height - bmath_roundf(canvas_y);
                 p1.y = p0.y;
                 draw_line(ctx, p0.x, p0.y, p1.x, p1.y);
-                bstd_sprintf(text, sizeof(text), "%.0f", graph_y);
+                bstd_sprintf(text, sizeof(text), "%.0f", (real64_t)graph_y);
                 draw_text(ctx, text, p0.x, p0.y);
             }
             else
@@ -877,7 +877,7 @@ void plot_draw_graph2(Plot *plot, DCtx *ctx, const real32_t width, const real32_
         draw_fill_color(ctx, plot->colgrap11);
         draw_text_color(ctx, plot->colgrap11);
         draw_circle(ctx, ekFILL, simu_canvas_point.x, height - simu_canvas_point.y, 4);
-        bstd_sprintf(text, sizeof(text), "%.3f", simu_point.y);
+        bstd_sprintf(text, sizeof(text), "%.3f", (real64_t)simu_point.y);
         draw_text_align(ctx, align, ekBOTTOM);
         draw_text(ctx, text, simu_canvas_point.x, height - simu_canvas_point.y);
     }
@@ -927,7 +927,7 @@ void plot_draw_graph2(Plot *plot, DCtx *ctx, const real32_t width, const real32_
             align_t align = simu_canvas_point.x < width / 2 ? ekLEFT : ekRIGHT;
             p0.x = bmath_roundf(simu_canvas_point.x);
             p0.y = height - (iframe.pos.y + 30.f);
-            bstd_sprintf(text, sizeof(text), "%.3f", simu_point.x);
+            bstd_sprintf(text, sizeof(text), "%.3f", (real64_t)simu_point.x);
             draw_text_align(ctx, align, ekTOP);
             draw_text(ctx, text, p0.x, p0.y);
         }
@@ -946,7 +946,7 @@ void plot_draw_graph2(Plot *plot, DCtx *ctx, const real32_t width, const real32_
                 p0.x = bmath_roundf(canvas_x);
                 p1.x = p0.x;
                 draw_line(ctx, p0.x, p0.y, p1.x, p1.y);
-                bstd_sprintf(text, sizeof(text), "%.1f", graph_x);
+                bstd_sprintf(text, sizeof(text), "%.1f", (real64_t)graph_x);
                 draw_text(ctx, text, p0.x, p0.y);
             }
             else
@@ -972,7 +972,7 @@ void plot_draw_graph2(Plot *plot, DCtx *ctx, const real32_t width, const real32_
                 p1.y = p0.y;
                 draw_line(ctx, p0.x, p0.y, p1.x, p1.y);
                 p0.x -= 2.f;
-                bstd_sprintf(text, sizeof(text), "%.0f", graph_y);
+                bstd_sprintf(text, sizeof(text), "%.0f", (real64_t)graph_y);
                 draw_text(ctx, text, p0.x, p0.y);
                 p0.x = iframe.pos.x;
             }

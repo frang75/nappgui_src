@@ -1337,6 +1337,14 @@ bool_t mask_format(const Mask *mask, const char_t *text, char_t *dest, const uin
 
 /*---------------------------------------------------------------------------*/
 
+bool_t mask_is_number(const Mask *mask)
+{
+    cassert_no_null(mask);
+    return (bool_t)(mask->type == ekMTYPE_NUMBER);
+}
+
+/*---------------------------------------------------------------------------*/
+
 bool_t mask_number_value(const Mask *mask, const char_t *text, real64_t *value)
 {
     uint32_t m = 0;

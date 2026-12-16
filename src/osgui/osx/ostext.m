@@ -302,31 +302,32 @@ static void i_replace_seltext(OSXTextView *lview, NSRange range, const char_t *t
 static void i_set_wrap_mode(OSXTextView *view, const BOOL wrap)
 {
     NSSize csize;
+    NSUInteger mask = NSViewWidthSizable | NSViewHeightSizable;
     cassert_no_null(view);
     cassert([view enclosingScrollView] == view->scroll);
     [view->scroll setHasVerticalScroller:YES];
-    [view->scroll setAutoresizingMask:NSViewWidthSizable | NSViewHeightSizable];
+    [view->scroll setAutoresizingMask:mask];
     [view->scroll setAutohidesScrollers:YES];
     csize = [view->scroll contentSize];
     [view setFrameSize:csize];
     [view setVerticallyResizable:YES];
     [view setMinSize:NSMakeSize(0.0, csize.height)];
-    [view setMaxSize:NSMakeSize(FLT_MAX, FLT_MAX)];
+    [view setMaxSize:NSMakeSize((CGFloat)FLT_MAX, (CGFloat)FLT_MAX)];
 
     if (wrap == YES)
     {
         [view->scroll setHasHorizontalScroller:NO];
         [view setHorizontallyResizable:NO];
         [view setAutoresizingMask:NSViewWidthSizable];
-        [[view textContainer] setContainerSize:NSMakeSize(csize.width, FLT_MAX)];
+        [[view textContainer] setContainerSize:NSMakeSize(csize.width, (CGFloat)FLT_MAX)];
         [[view textContainer] setWidthTracksTextView:YES];
     }
     else
     {
         [view->scroll setHasHorizontalScroller:YES];
         [view setHorizontallyResizable:YES];
-        [view setAutoresizingMask:(NSViewWidthSizable | NSViewHeightSizable)];
-        [[view textContainer] setContainerSize:NSMakeSize(FLT_MAX, FLT_MAX)];
+        [view setAutoresizingMask:mask];
+        [[view textContainer] setContainerSize:NSMakeSize((CGFloat)FLT_MAX, (CGFloat)FLT_MAX)];
         [[view textContainer] setWidthTracksTextView:NO];
     }
 }
@@ -783,17 +784,17 @@ void ostext_property(OSText *view, const gui_text_t param, const void *value)
         /* Select from position to the end */
         else if (start > 0 && end == -1)
         {
-            lview->select = NSMakeRange(start, NSIntegerMax);
+            lview->select = NSMakeRange((NSUInteger)start, NSIntegerMax);
         }
         /* Deselect all and move the caret */
         else if (start == end)
         {
-            lview->select = NSMakeRange(start, 0);
+            lview->select = NSMakeRange((NSUInteger)start, 0);
         }
         /* Select from start to end */
         else
         {
-            lview->select = NSMakeRange(start, end - start);
+            lview->select = NSMakeRange((NSUInteger)start, (NSUInteger)(end - start));
         }
 
         if (lview->focused)

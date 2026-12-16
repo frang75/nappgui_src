@@ -120,12 +120,12 @@ static void i_update_vpadding(OSXEdit *edit)
     else
     {
         real32_t leading = font_leading(font);
-        uint32_t padding = (uint32_t)(edit->vpadding + leading);
+        uint32_t padding = (uint32_t)((real32_t)edit->vpadding + leading);
         padding += 4;
         edit->rpadding = (real32_t)padding;
     }
 
-    wpadding = (CGFloat)((edit->rpadding - defpadding) / 2);
+    wpadding = (CGFloat)((edit->rpadding - (real32_t)defpadding) / 2);
 
     if (wpadding < 0)
         wpadding = 0;

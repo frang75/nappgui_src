@@ -39,6 +39,8 @@ _gui_api void edit_passmode(Edit *edit, const bool_t passmode);
 
 _gui_api void edit_mask(Edit *edit, const Mask *mask);
 
+_gui_api const Mask *edit_get_mask(const Edit *edit);
+
 _gui_api void edit_editable(Edit *edit, const bool_t is_editable);
 
 _gui_api void edit_autoselect(Edit *edit, const bool_t autoselect);

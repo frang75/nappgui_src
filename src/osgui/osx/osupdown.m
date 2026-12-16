@@ -76,7 +76,7 @@
 
 OSUpDown *osupdown_create(const uint32_t flags)
 {
-    OSXUpDown *updown = [[OSXUpDown alloc] initWithFrame:NSMakeRect(0.f, 0.f, 16.f, 16.f)];
+    OSXUpDown *updown = [[OSXUpDown alloc] initWithFrame:NSMakeRect(0, 0, 16, 16)];
     unref(flags);
     heap_auditor_add("OSXUpDown");
     _oscontrol_init(updown);

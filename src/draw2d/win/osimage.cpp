@@ -70,17 +70,27 @@ void osimage_alloc_globals(void)
     Gdiplus::GdiplusStartupInput startup;
     Gdiplus::GdiplusStartup(&i_GDIPLUSTOKEN, &startup, NULL);
 #if defined(_MSC_VER)
+#pragma warning(push)
 #pragma warning(disable : 4191)
+#elif defined(__clang__)
+#pragma clang diagnostic push
+#if __has_warning("-Wcast-function-type")
+#pragma clang diagnostic ignored "-Wcast-function-type"
 #endif
-#if defined(__GNUC__)
+#if __has_warning("-Wcast-function-type-mismatch")
+#pragma clang diagnostic ignored "-Wcast-function-type-mismatch"
+#endif
+#elif defined(__GNUC__) && (__GNUC__ >= 8)
+#pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wcast-function-type"
 #endif
     i_kSHCreateMemStream = (fnSHCreateMemStream)GetProcAddress(libShlWapi, (LPCSTR)12);
 #if defined(_MSC_VER)
-#pragma warning(default : 4191)
-#endif
-#if defined(__GNUC__)
-#pragma GCC diagnostic warning "-Wcast-function-type"
+#pragma warning(pop)
+#elif defined(__clang__)
+#pragma clang diagnostic pop
+#elif defined(__GNUC__) && (__GNUC__ >= 8)
+#pragma GCC diagnostic pop
 #endif
     cassert_no_nullf(i_kSHCreateMemStream);
     FreeLibrary(libShlWapi);
@@ -126,7 +136,7 @@ OSImage *osimage_create_from_pixels(const uint32_t width, const uint32_t height,
     case ekGRAY8:
         bitmap = new Gdiplus::Bitmap((INT)width, (INT)height, PixelFormat8bppIndexed);
         bitmap->LockBits(NULL, Gdiplus::ImageLockModeWrite, PixelFormat8bppIndexed, &bdata);
-        stride = bdata.Stride - width;
+        stride = (uint32_t)bdata.Stride - width;
         dest_data = cast(bdata.Scan0, byte_t);
         for (j = 0; j < height; ++j)
         {
@@ -147,7 +157,7 @@ OSImage *osimage_create_from_pixels(const uint32_t width, const uint32_t height,
     case ekRGB24:
         bitmap = new Gdiplus::Bitmap((INT)width, (INT)height, PixelFormat24bppRGB);
         bitmap->LockBits(NULL, Gdiplus::ImageLockModeWrite, PixelFormat24bppRGB, &bdata);
-        stride = bdata.Stride - (width * 3);
+        stride = (uint32_t)bdata.Stride - (width * 3);
         dest_data = cast(bdata.Scan0, byte_t);
         for (j = 0; j < height; ++j)
         {
@@ -169,7 +179,7 @@ OSImage *osimage_create_from_pixels(const uint32_t width, const uint32_t height,
     case ekRGBA32:
         bitmap = new Gdiplus::Bitmap((INT)width, (INT)height, PixelFormat32bppARGB);
         bitmap->LockBits(NULL, Gdiplus::ImageLockModeWrite, PixelFormat32bppARGB, &bdata);
-        stride = bdata.Stride - (width * 4);
+        stride = (uint32_t)bdata.Stride - (width * 4);
         dest_data = cast(bdata.Scan0, byte_t);
         for (j = 0; j < height; ++j)
         {
@@ -477,7 +487,7 @@ static bool_t i_rgb_is_gray(Gdiplus::Bitmap *bitmap, const uint32_t bpp)
             src += bpp;
         }
 
-        src += data.Stride - (data.Width * bpp);
+        src += (uint32_t)data.Stride - (data.Width * bpp);
     }
 
     bitmap->UnlockBits(&data);
@@ -512,7 +522,7 @@ static bool_t i_rgba_has_alpha(Gdiplus::Bitmap *bitmap)
             src += bpp;
         }
 
-        src += data.Stride - (data.Width * bpp);
+        src += (uint32_t)data.Stride - (data.Width * bpp);
     }
 
     bitmap->UnlockBits(&data);
@@ -550,7 +560,7 @@ static Pixbuf *i_rgb24_pixels(Gdiplus::Bitmap *bitmap, const pixformat_t format)
                 src += bpp;
             }
 
-            src += data.Stride - (data.Width * bpp);
+            src += (uint32_t)data.Stride - (data.Width * bpp);
         }
     }
     else
@@ -567,7 +577,7 @@ static Pixbuf *i_rgb24_pixels(Gdiplus::Bitmap *bitmap, const pixformat_t format)
                 src += bpp;
             }
 
-            src += data.Stride - (data.Width * bpp);
+            src += (uint32_t)data.Stride - (data.Width * bpp);
         }
     }
 
@@ -602,7 +612,7 @@ static Pixbuf *i_rgba32_pixels(Gdiplus::Bitmap *bitmap, const pixformat_t format
                 dest += 4;
             }
 
-            src += data.Stride - (data.Width * 4);
+            src += (uint32_t)data.Stride - (data.Width * 4);
         }
     }
     else if (format == ekRGB24)
@@ -618,7 +628,7 @@ static Pixbuf *i_rgba32_pixels(Gdiplus::Bitmap *bitmap, const pixformat_t format
                 src += 4;
             }
 
-            src += data.Stride - (data.Width * 4);
+            src += (uint32_t)data.Stride - (data.Width * 4);
         }
     }
     else
@@ -635,7 +645,7 @@ static Pixbuf *i_rgba32_pixels(Gdiplus::Bitmap *bitmap, const pixformat_t format
                 src += 4;
             }
 
-            src += data.Stride - (data.Width * 4);
+            src += (uint32_t)data.Stride - (data.Width * 4);
         }
     }
 

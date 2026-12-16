@@ -1580,7 +1580,7 @@ static dbindst_t i_add_member(DBind *bind, const char_t *mname, const char_t *mt
                     break;
                 case 8:
                     member->attr.intt.min = mbind->props.intp.is_signed ? INT64_MIN : 0;
-                    member->attr.intt.max = mbind->props.intp.is_signed ? INT64_MAX : (int64_t)INT64_MAX;
+                    member->attr.intt.max = INT64_MAX;
                     break;
                 default:
                     cassert_default(mbind->size);

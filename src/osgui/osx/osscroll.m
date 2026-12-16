@@ -447,7 +447,7 @@ bool_t _osscroll_transition(OSScroll *scroll, const real64_t prtime, const real6
         else if (elapsed < i_FADE_WAIT + i_FADE_DURATION)
         {
             real32_t alpha = (real32_t)(1. - (elapsed - i_FADE_WAIT) / i_FADE_DURATION);
-            [scroller setAlphaValue:alpha];
+            [scroller setAlphaValue:(CGFloat)alpha];
             return TRUE;
         }
         else

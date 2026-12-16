@@ -377,7 +377,7 @@ LRESULT _osgui_nccalcsize(HWND hwnd, WPARAM wParam, LPARAM lParam, bool_t expand
 
 /*---------------------------------------------------------------------------*/
 
-#if _MSC_VER > 1400
+#if !defined(_MSC_VER) || _MSC_VER > 1400
 #define _CP_BORDER CP_BORDER
 #define _CBB_NORMAL CBB_NORMAL
 #define _CBB_FOCUSED CBB_FOCUSED

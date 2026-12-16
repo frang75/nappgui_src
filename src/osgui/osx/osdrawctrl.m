@@ -102,7 +102,7 @@ static void i_draw_image(DCtx *ctx, NSImage *image, NSRect fromRect, NSRect toRe
         [image drawInRect:toRect
                   fromRect:fromRect
                  operation:op
-                  fraction:1.0f
+                  fraction:1
             respectFlipped:YES
                      hints:nil];
 #else

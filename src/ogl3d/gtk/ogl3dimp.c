@@ -96,6 +96,8 @@ static EGLBoolean i_egl_pixel_format(const OGLProps *props, EGLDisplay *display,
 
 /*---------------------------------------------------------------------------*/
 
+#if defined(EGL_VERSION_1_5) || (defined(GDK_WINDOWING_WAYLAND) && GTK_CHECK_VERSION(3, 16, 0))
+
 static EGLint i_egl_major(const oglapi_t api)
 {
     switch (api)
@@ -179,6 +181,8 @@ static EGLint i_egl_minor(const oglapi_t api)
 
     return 1;
 }
+
+#endif
 
 /*---------------------------------------------------------------------------*/
 
@@ -455,7 +459,7 @@ static void i_egl_config_wayland(GtkWidget *widget, OGLCtx *ogl)
     ogl->err = ekOGLOK;
 }
 
-#else
+#elif defined(GDK_WINDOWING_WAYLAND)
 
 static void i_egl_config_wayland(GtkWidget *widget, OGLCtx *ogl)
 {

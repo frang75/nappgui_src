@@ -649,11 +649,11 @@ static String *i_css_font_desc(const char_t *cssobj, const char_t *ffamily, cons
     stm_printf(stm, "font-family: \"%s\"; ", ffamily);
 
 #if GTK_CHECK_VERSION(3, 22, 0)
-    stm_printf(stm, "font-size: %.2fpt; ", ptsize);
+    stm_printf(stm, "font-size: %.2fpt; ", (real64_t)ptsize);
 #elif GTK_CHECK_VERSION(3, 10, 0)
-    stm_printf(stm, "font-size: %.2fpx; ", ptsize);
+    stm_printf(stm, "font-size: %.2fpx; ", (real64_t)ptsize);
 #else
-    stm_printf(stm, "font-size: %.2f; ", ptsize);
+    stm_printf(stm, "font-size: %.2f; ", (real64_t)ptsize);
 #endif
 
     stm_printf(stm, "font-style: %s; ", italic);

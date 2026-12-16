@@ -251,18 +251,6 @@ static file_type_t i_file_type(const mode_t mode)
         return ekARCHIVE;
     else if (S_ISDIR(mode) == TRUE)
         return ekDIRECTORY;
-    else if (S_ISLNK(mode) == TRUE)
-        return ekOTHERFILE;
-    else if (S_ISCHR(mode) == TRUE)
-        return ekOTHERFILE;
-    else if (S_ISBLK(mode) == TRUE)
-        return ekOTHERFILE;
-    else if (S_ISFIFO(mode) == TRUE)
-        return ekOTHERFILE;
-#if defined(S_ISSOCK)
-    else if (S_ISSOCK(mode) == TRUE)
-        return ekOTHERFILE;
-#endif
     else
         return ekOTHERFILE;
 }

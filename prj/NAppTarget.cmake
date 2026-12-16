@@ -723,7 +723,7 @@ function(nap_link_opengl_depends targetName)
 
             endif()
 
-            target_include_directories(${targetName} PRIVATE ${EGL_INCLUDE_DIR})
+            target_include_directories(${targetName} SYSTEM PRIVATE ${EGL_INCLUDE_DIR})
             target_link_libraries(${targetName} ${EGL_LIBRARY})
 
         endif()
@@ -1040,7 +1040,7 @@ function(nap_target targetName targetType dependList nrcMode)
                 find_package(PkgConfig REQUIRED)
                 pkg_check_modules(GTK3 REQUIRED gtk+-3.0)
                 foreach(dir ${GTK3_INCLUDE_DIRS})
-                    target_include_directories(${targetName} PRIVATE $<BUILD_INTERFACE:${dir}>)
+                    target_include_directories(${targetName} SYSTEM PRIVATE $<BUILD_INTERFACE:${dir}>)
                 endforeach()
                 target_compile_definitions(${targetName} PUBLIC "-D__GTK3_TOOLKIT__")
             endif()

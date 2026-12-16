@@ -52,9 +52,16 @@ struct _ossplittrack_t
     bool_t restored;
 };
 
-#include <sewer/nowarn.hxx>
+#if defined(__clang__)
+#pragma clang diagnostic push
+#if __has_warning("-Wcast-function-type-mismatch")
+#pragma clang diagnostic ignored "-Wcast-function-type-mismatch"
+#endif
+#endif
 DeclPt(OSXSplitView);
-#include <sewer/warn.hxx>
+#if defined(__clang__)
+#pragma clang diagnostic pop
+#endif
 
 /*---------------------------------------------------------------------------*/
 
@@ -108,18 +115,18 @@ static OSSplitTrack i_SPLIT_TRACKS = {NULL, NULL, NULL, FALSE};
 
 - (void)mouseDragged:(NSEvent *)theEvent
 {
-    NSWindow *window = [self window];
     /* Called whenever graphics state updated (such as window resize)
      * OpenGL rendering is not synchronous with other rendering on the OSX.
      * Therefore, call disableScreenUpdatesUntilFlush so the window server
      * doesn't render non-OpenGL content in the window asynchronously from
      * OpenGL content, which could cause flickering.  (non-OpenGL content
      * includes the title bar and drawing done by the app with other APIs) */
-#if defined(MAC_OS_VERSION_15_0) && MAC_OS_X_VERSION_MIN_REQUIRED >= MAC_OS_X_VERSION_15
+#if defined(MAC_OS_VERSION_15_0) && MAC_OS_X_VERSION_MIN_REQUIRED >= MAC_OS_VERSION_15_0
     /* 'disableScreenUpdatesUntilFlush' is deprecated: first deprecated in macOS 15.0
      * This method does not do anything and should not be called.
      */
 #else
+    NSWindow *window = [self window];
     if (window != nil)
         [window disableScreenUpdatesUntilFlush];
 #endif

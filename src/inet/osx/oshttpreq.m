@@ -436,8 +436,24 @@ static void i_request(OSHttp *http, NSString *verb, const char_t *path, const by
     {
         NSURLResponse *response = nil;
         NSError *lerror = nil;
-        NSData *ddata = [NSURLConnection sendSynchronousRequest:http->request returningResponse:&response error:&lerror];
+        NSData *ddata = nil;
         unref(auto_redirect);
+
+        switch (http->cookies)
+        {
+        case ekCOOKIES_ALL:
+            [http->request setHTTPShouldHandleCookies:YES];
+            break;
+
+        case ekCOOKIES_OFF:
+            [http->request setHTTPShouldHandleCookies:NO];
+            break;
+
+        default:
+            cassert_default(http->cookies);
+        }
+
+        ddata = [NSURLConnection sendSynchronousRequest:http->request returningResponse:&response error:&lerror];
         i_response(ddata, response, lerror, http);
     }
 #endif
@@ -517,7 +533,7 @@ void oshttp_response_body(OSHttp *http, Stream *body, ierror_t *error)
 Stream *oshttp_cookies(OSHttp *http)
 {
     Stream *stm = NULL;
-    NSArray< NSHTTPCookie * > *cookies = nil;
+    NSArray *cookies = nil;
     cassert_no_null(http);
 
     {
@@ -559,7 +575,7 @@ Stream *oshttp_cookies(OSHttp *http)
 void oshttp_cookie_delete(OSHttp *http, const char_t *name)
 {
     NSHTTPCookieStorage *storage = [NSHTTPCookieStorage sharedHTTPCookieStorage];
-    NSArray< NSHTTPCookie * > *cookies = nil;
+    NSArray *cookies = nil;
     cassert_no_null(http);
 
     {

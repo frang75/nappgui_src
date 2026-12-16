@@ -100,7 +100,7 @@ static void i_OnWorkArea(WCommons *coms, Event *e)
     cassert_no_null(coms);
     unref(e);
     area = gui_workarea();
-    text = str_printf("Display Workarea: (%g, %g) [%gx%g]", area.pos.x, area.pos.y, area.size.width, area.size.height);
+    text = str_printf("Display Workarea: (%g, %g) [%gx%g]", (real64_t)area.pos.x, (real64_t)area.pos.y, (real64_t)area.size.width, (real64_t)area.size.height);
     i_write(coms, tc(text));
     str_destroy(&text);
 }

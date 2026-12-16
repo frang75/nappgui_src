@@ -72,7 +72,7 @@ static DWORD i_slider_style(const uint32_t flags)
 {
     DWORD dwStyle = WS_CHILD | WS_CLIPSIBLINGS | TBS_NOTICKS;
 
-#if _MSC_VER > 1400
+#if !defined(_MSC_VER) || _MSC_VER > 1400
     dwStyle |= TBS_TRANSPARENTBKGND;
 #endif
 

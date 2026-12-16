@@ -102,7 +102,7 @@
                 }
 
                 params.ctx = self->ctx;
-                dctx_set_gcontext(self->ctx, nscontext, rect.size.width, rect.size.height, 96, 1.f, params.x, params.y, 0, (self->flags & ekVIEW_CONTROL) ? FALSE : TRUE);
+                dctx_set_gcontext(self->ctx, nscontext, (real32_t)rect.size.width, (real32_t)rect.size.height, 96, 1.f, params.x, params.y, 0, (self->flags & ekVIEW_CONTROL) ? FALSE : TRUE);
                 listener_event(self->listeners.OnDraw, ekGUI_EVENT_DRAW, cast(self, OSView), &params, NULL, OSView, EvDraw, void);
                 dctx_unset_gcontext(self->ctx);
 
@@ -110,7 +110,7 @@
                 {
                     params.x = 0;
                     params.y = 0;
-                    dctx_set_gcontext(self->ctx, nscontext, rect.size.width, rect.size.height, 96, 1.f, 0, 0, 0, (self->flags & ekVIEW_CONTROL) ? FALSE : TRUE);
+                    dctx_set_gcontext(self->ctx, nscontext, (real32_t)rect.size.width, (real32_t)rect.size.height, 96, 1.f, 0, 0, 0, (self->flags & ekVIEW_CONTROL) ? FALSE : TRUE);
                     listener_event(self->OnOverlay, ekGUI_EVENT_OVERLAY, cast(self, OSView), &params, NULL, OSView, EvDraw, void);
                     dctx_unset_gcontext(self->ctx);
                 }
@@ -356,7 +356,7 @@ OSView *osview_create(const uint32_t flags)
     _oslistener_init(&view->listeners);
 
     /* https://developer.apple.com/documentation/macos-release-notes/appkit-release-notes-for-macos-14#NSView */
-#if defined(MAC_OS_VERSION_14_0) && MAC_OS_X_VERSION_MIN_REQUIRED >= MAC_OS_X_VERSION_14
+#if defined(MAC_OS_VERSION_14_0)
     [view setClipsToBounds:YES];
 #endif
 

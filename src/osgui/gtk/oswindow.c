@@ -466,9 +466,9 @@ static gboolean i_OnKeyPress(GtkWidget *widget, GdkEventKey *event, OSWindow *wi
     /* Check hotkeys */
     if (window->hotkeys != NULL)
     {
-        vkey_t key = _osgui_vkey(event->keyval);
+        vkey_t vkey = _osgui_vkey(event->keyval);
         uint32_t modifiers = _osgui_modifiers(event->state);
-        if (_oswindow_hotkey_process(window, window->hotkeys, key, modifiers) == TRUE)
+        if (_oswindow_hotkey_process(window, window->hotkeys, vkey, modifiers) == TRUE)
             return TRUE;
     }
 

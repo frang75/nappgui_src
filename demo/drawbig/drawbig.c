@@ -1043,7 +1043,7 @@ static void i_OnClose(App *app, Event *e)
     else
         bstd_printf("OnClose: Window with normal frame\n");
 
-    bstd_printf("OnClose: Window origin: (%g, %g) size: %gx%g content size: %gx%g\n", pos.x, pos.y, size.width, size.height, csize.width, csize.height);
+    bstd_printf("OnClose: Window origin: (%g, %g) size: %gx%g content size: %gx%g\n", (real64_t)pos.x, (real64_t)pos.y, (real64_t)size.width, (real64_t)size.height, (real64_t)csize.width, (real64_t)csize.height);
     osapp_finish();
     unref(e);
 }

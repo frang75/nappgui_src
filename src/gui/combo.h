@@ -35,6 +35,8 @@ _gui_api void combo_passmode(Combo *combo, const bool_t passmode);
 
 _gui_api void combo_mask(Combo *combo, const Mask *mask);
 
+_gui_api const Mask *combo_get_mask(const Combo *combo);
+
 _gui_api void combo_editable(Combo *combo, const bool_t is_editable);
 
 _gui_api void combo_autoselect(Combo *combo, const bool_t autoselect);

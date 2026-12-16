@@ -70,7 +70,7 @@ int main(int argc, char *argv[])
     {
         Stream *stm = i_stm_from_json("456.45");
         real32_t *json = json_read(stm, NULL, real32_t);
-        bstd_printf("real32_t from Json: %.3f\n", *json);
+        bstd_printf("real32_t from Json: %.3f\n", (real64_t)(*json));
         json_destroy(&json, real32_t);
         stm_close(&stm);
     }
@@ -157,7 +157,7 @@ int main(int argc, char *argv[])
         Products *json = json_read(stm, NULL, Products);
         bstd_printf("Products object from Json: size %d\n", json->size);
         arrst_foreach(elem, json->data, Product)
-            bstd_printf("    Product: %s Price %.2f\n", tc(elem->description), elem->price);
+            bstd_printf("    Product: %s Price %.2f\n", tc(elem->description), (real64_t)elem->price);
         arrst_end()
         bstd_printf("\n");
         json_destroy(&json, Products);

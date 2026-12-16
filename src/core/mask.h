@@ -5,6 +5,7 @@
  * https://www.nappgui.com/en/legal/license.html
  *
  * File: mask.h
+ * https://www.nappgui.com/en/core/mask.html
  *
  */
 
@@ -27,6 +28,8 @@ _core_api void mask_editable(const Mask *mask, const char_t *text, char_t *dest,
 _core_api uint32_t mask_filter(const Mask *mask, const char_t *text, const uint32_t cpos, const uint32_t ndel, const uint32_t nins, const bool_t back, char_t *dest, const uint32_t size);
 
 _core_api bool_t mask_format(const Mask *mask, const char_t *text, char_t *dest, const uint32_t size);
+
+_core_api bool_t mask_is_number(const Mask *mask);
 
 _core_api bool_t mask_number_value(const Mask *mask, const char_t *text, real64_t *value);
 

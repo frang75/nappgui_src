@@ -78,6 +78,7 @@
 #define setst_fornext(elem, set, type) \
     elem = setst_next(set, type); \
     elem##_i += 1; \
+    unref(elem##_i); \
     unref(elem##_total); \
     } \
     }
@@ -85,6 +86,7 @@
 #define setst_fornext_const(elem, set, type) \
     elem = setst_next_const(set, type); \
     elem##_i += 1; \
+    unref(elem##_i); \
     unref(elem##_total); \
     } \
     }
@@ -106,6 +108,7 @@
 #define setst_forprev(set, type) \
     elem = setst_prev(set, type); \
     elem##_i -= 1; \
+    unref(elem##_i); \
     unref(elem##_total); \
     } \
     }
@@ -113,6 +116,7 @@
 #define setst_forprev_const(set, type) \
     elem = setst_prev_const(set, type); \
     elem##_i -= 1; \
+    unref(elem##_i); \
     unref(elem##_total); \
     } \
     }

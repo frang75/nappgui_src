@@ -479,7 +479,7 @@ void osmenuitem_state(OSMenuItem *item, const gui_state_t state)
     cassert(item->state != UINT8_MAX);
     if (item->state != (uint8_t)state)
     {
-        item->state = state;
+        item->state = (uint8_t)state;
         if (item->menu != NULL && item->visible == TRUE)
         {
             HMENU hmenu = _osmenu_hmenu(item->menu);

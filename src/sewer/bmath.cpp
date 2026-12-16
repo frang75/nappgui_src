@@ -214,7 +214,7 @@ real32_t bmath_isqrtf(const real32_t value)
 real64_t bmath_isqrtd(const real64_t value)
 {
     cassert(value > 0.);
-    return 1.f / sqrt((double)value);
+    return 1. / sqrt((double)value);
 }
 
 /*---------------------------------------------------------------------------*/
@@ -287,7 +287,7 @@ real32_t bmath_absf(const real32_t value)
 
 real64_t bmath_absd(const real64_t value)
 {
-    if (value < 0.f)
+    if (value < 0.)
         return -value;
     else
         return value;
@@ -458,7 +458,7 @@ real32_t bmath_round_stepf(const real32_t value, const real32_t step)
 
 real64_t bmath_round_stepd(const real64_t value, const real64_t step)
 {
-    cassert(step > 0.f);
+    cassert(step > 0.);
     return step * (real64_t)floor((double)(value / step + .5));
 }
 

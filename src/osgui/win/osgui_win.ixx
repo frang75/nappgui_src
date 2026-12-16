@@ -15,7 +15,7 @@
 
 #include "../osgui.ixx"
 
-#if _MSC_VER == 1400
+#if defined(_MSC_VER) && _MSC_VER == 1400
 #define _WIN32_WINNT 0x501
 #endif
 

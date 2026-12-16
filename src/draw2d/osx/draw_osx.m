@@ -145,7 +145,7 @@ void _draw_imgimp(DCtx *ctx, const OSImage *image, const uint32_t frame_index, c
         case ekCENTER:
             rect.origin.y -= rect.size.height / 2;
             break;
-        case ekRIGHT:
+        case ekBOTTOM:
             rect.origin.y -= rect.size.height;
             break;
         default:
@@ -162,7 +162,7 @@ void _draw_imgimp(DCtx *ctx, const OSImage *image, const uint32_t frame_index, c
             [cast(image, NSImage) drawInRect:rect
                                     fromRect:NSZeroRect
                                    operation:op
-                                    fraction:1.0f
+                                    fraction:1
                               respectFlipped:ctx->is_flipped
                                        hints:nil];
 #else
@@ -375,7 +375,7 @@ void draw_line_width(DCtx *ctx, const real32_t width)
         uint32_t i, n = ctx->dash_count;
         for (i = 0; i < n; ++i)
             p[i] = ctx->line_dash[i] * ctx->line_width;
-        CGContextSetLineDash(ctx->context, 0.f, p, ctx->dash_count);
+        CGContextSetLineDash(ctx->context, 0, p, ctx->dash_count);
     }
 }
 
@@ -449,12 +449,12 @@ void draw_line_dash(DCtx *ctx, const real32_t *pattern, const uint32_t n)
         }
 
         ctx->dash_count = pn;
-        CGContextSetLineDash(ctx->context, 0.f, p, pn);
+        CGContextSetLineDash(ctx->context, 0, p, pn);
     }
     else
     {
         ctx->dash_count = 0;
-        CGContextSetLineDash(ctx->context, 0.f, NULL, 0);
+        CGContextSetLineDash(ctx->context, 0, NULL, 0);
     }
 }
 
@@ -567,8 +567,8 @@ void draw_rndrect(DCtx *ctx, const drawop_t op, const real32_t x, const real32_t
     CGFloat r = (CGFloat)radius;
     CGFloat maxx = minx + w;
     CGFloat maxy = miny + h;
-    CGFloat midx = .5f * (minx + maxx);
-    CGFloat midy = .5f * (miny + maxy);
+    CGFloat midx = (minx + maxx) / 2;
+    CGFloat midy = (miny + maxy) / 2;
     CGContextRef context;
     cassert_no_null(ctx);
     if (ctx->raster_mode == TRUE)
@@ -663,7 +663,7 @@ static void i_gradient(DCtx *ctx)
                 CGFloat *c = &colors[ci];
                 ii = total - i - 1;
                 i_color(ctx->gradient_colors[ii], c, c + 1, c + 2, c + 3);
-                locations[li++] = (CGFloat)(((1.f - ctx->gradient_stops[ii]) / nl) + ((real32_t)j / (real32_t)nl));
+                locations[li++] = (CGFloat)(((1.f - ctx->gradient_stops[ii]) / (real32_t)nl) + ((real32_t)j / (real32_t)nl));
                 ci += 4;
             }
         }
@@ -673,7 +673,7 @@ static void i_gradient(DCtx *ctx)
             {
                 CGFloat *c = &colors[ci];
                 i_color(ctx->gradient_colors[i], c, c + 1, c + 2, c + 3);
-                locations[li++] = (CGFloat)((ctx->gradient_stops[i] / nl) + ((real32_t)j / (real32_t)nl));
+                locations[li++] = (CGFloat)((ctx->gradient_stops[i] / (real32_t)nl) + ((real32_t)j / (real32_t)nl));
                 ci += 4;
             }
         }
@@ -896,7 +896,7 @@ static NSString *i_begin_text(DCtx *ctx, const char_t *text, const real32_t x, c
             rect->origin.x -= (CGFloat)width;
             break;
         case ekCENTER:
-            rect->origin.x -= (CGFloat)round(.5 * width);
+            rect->origin.x -= (CGFloat)round(.5 * (double)width);
             break;
         default:
             cassert_default(ctx->text_halign);
@@ -911,7 +911,7 @@ static NSString *i_begin_text(DCtx *ctx, const char_t *text, const real32_t x, c
             rect->origin.y -= (CGFloat)height;
             break;
         case ekCENTER:
-            rect->origin.y -= (CGFloat)round(.5 * height);
+            rect->origin.y -= (CGFloat)round(.5 * (double)height);
             break;
         default:
             cassert_default(ctx->text_valign);

@@ -121,7 +121,7 @@ Date date_pack(const int16_t year, const uint8_t month, const uint8_t mday, cons
     date.hour = hour;
     date.minute = minute;
     date.second = second;
-    date.wday = date_weekday(&date);
+    date.wday = (uint8_t)date_weekday(&date);
     return date;
 }
 
@@ -301,12 +301,7 @@ static Date i_add_micros(const Date *date, int64_t micros)
 {
     uint64_t dmicros = btime_to_micro(date);
     Date ndate;
-
-    if (micros > 0)
-        dmicros += (uint64_t)micros;
-    else
-        dmicros -= (uint64_t)(-micros);
-
+    dmicros += (uint64_t)micros;
     btime_to_date(dmicros, &ndate);
     return ndate;
 }

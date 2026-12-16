@@ -296,7 +296,7 @@ static void i_precompute_colors(void)
     r = (real32_t)((uint8_t)(kVIEW_COLOR) / 255.f);
     g = (real32_t)((uint8_t)(kVIEW_COLOR >> 8) / 255.f);
     b = (real32_t)((uint8_t)(kVIEW_COLOR >> 16) / 255.f);
-    kDARK_MODE = (.21 * r + .72 * g + .07 * b) < .5 ? TRUE : FALSE;
+    kDARK_MODE = (.21f * r + .72f * g + .07f * b) < .5f ? TRUE : FALSE;
 }
 
 /*---------------------------------------------------------------------------*/
@@ -658,12 +658,12 @@ static void i_impostor_window(void)
     gtk_widget_set_state_flags(kCHECK[0], (GtkStateFlags)GTK_STATE_FLAG_NORMAL, FALSE);
     gtk_widget_set_state_flags(kCHECK[1], (GtkStateFlags)GTK_STATE_PRELIGHT, FALSE);
     gtk_widget_set_state_flags(kCHECK[2], (GtkStateFlags)GTK_STATE_SELECTED, FALSE);
-    gtk_widget_set_state_flags(kCHECK[3], (GtkStateFlags)(GTK_STATE_FLAG_BACKDROP | GTK_STATE_PRELIGHT), FALSE);
+    gtk_widget_set_state_flags(kCHECK[3], (GtkStateFlags)(GTK_STATE_FLAG_BACKDROP | GTK_STATE_FLAG_PRELIGHT), FALSE);
     gtk_widget_set_sensitive(kCHECK[4], FALSE);
     gtk_widget_set_state_flags(kCHECK[5], (GtkStateFlags)GTK_STATE_FLAG_NORMAL, FALSE);
     gtk_widget_set_state_flags(kCHECK[6], (GtkStateFlags)GTK_STATE_PRELIGHT, FALSE);
     gtk_widget_set_state_flags(kCHECK[7], (GtkStateFlags)GTK_STATE_SELECTED, FALSE);
-    gtk_widget_set_state_flags(kCHECK[8], (GtkStateFlags)(GTK_STATE_FLAG_BACKDROP | GTK_STATE_PRELIGHT), FALSE);
+    gtk_widget_set_state_flags(kCHECK[8], (GtkStateFlags)(GTK_STATE_FLAG_BACKDROP | GTK_STATE_FLAG_PRELIGHT), FALSE);
     gtk_widget_set_sensitive(kCHECK[9], FALSE);
     gtk_toggle_button_set_inconsistent(GTK_TOGGLE_BUTTON(kCHECK3[0]), TRUE);
     gtk_toggle_button_set_inconsistent(GTK_TOGGLE_BUTTON(kCHECK3[1]), TRUE);

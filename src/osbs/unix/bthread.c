@@ -34,28 +34,22 @@ int pthread_tryjoin_np(pthread_t thread, void **retval);
 Thread *bthread_create_imp(uint32_t(func_thread_main)(void *), void *data)
 {
     pthread_t *thread = cast(malloc(sizeof(pthread_t)), pthread_t);
-#if defined(__GNUC__)
-#if (__GNUC__ >= 8)
-#pragma GCC diagnostic ignored "-Wcast-function-type"
-#endif
-#endif
 #if defined(__clang__)
-#if (__clang_major__ >= 20)
+#pragma clang diagnostic push
+#if __has_warning("-Wcast-function-type-mismatch")
 #pragma clang diagnostic ignored "-Wcast-function-type-mismatch"
 #endif
+#elif defined(__GNUC__) && (__GNUC__ >= 8)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wcast-function-type"
 #endif
 
     int ret = pthread_create(thread, NULL, cast_func(func_thread_main, void *(*)(void *)), data);
 
-#if defined(__GNUC__)
-#if (__GNUC__ >= 8)
-#pragma GCC diagnostic warning "-Wcast-function-type"
-#endif
-#endif
 #if defined(__clang__)
-#if (__clang_major__ >= 20)
-#pragma clang diagnostic DEFAULT "-Wcast-function-type-mismatch"
-#endif
+#pragma clang diagnostic pop
+#elif defined(__GNUC__) && (__GNUC__ >= 8)
+#pragma GCC diagnostic pop
 #endif
 
     if (ret != 0)

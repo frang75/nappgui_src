@@ -133,10 +133,14 @@ uint32_t blib_strftime(char_t *dest, const uint32_t size, const char_t *format, 
 
 int64_t blib_strtol(const char_t *str, char_t **endptr, uint32_t base, bool_t *err)
 {
+#if defined(_MSC_VER)
 #if _MSC_VER > 1700
     int64_t v = strtoll(cast_const(str, char), dcast(endptr, char), (int)base);
 #else
     int64_t v = strtol(cast_const(str, char), dcast(endptr, char), (int)base);
+#endif
+#else
+    int64_t v = strtoll(cast_const(str, char), dcast(endptr, char), (int)base);
 #endif
 
     if (err != NULL)

@@ -114,7 +114,7 @@ static gboolean i_OnDraw(GtkWidget *widget, cairo_t *cr, OSEdit *edit)
         gtk_render_frame(ctx, cr, 0, 0, w, h);
         cairo_save(cr);
         cairo_translate(cr, edit->hpadding / 2, edit->vpadding / 2);
-        cairo_scale(cr, fscale, 1);
+        cairo_scale(cr, (double)fscale, 1);
         pango_cairo_show_layout(cr, layout);
         cairo_restore(cr);
         return TRUE;

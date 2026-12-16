@@ -92,12 +92,12 @@ static NSFont *i_transform_font(NSFontDescriptor *descriptor, const CGFloat xsca
     {
         NSAffineTransformStruct data;
         NSAffineTransform *italic_transform = nil;
-        data.m11 = 1.f;
-        data.m12 = 0.f;
-        data.m21 = -tanf(/*italic_angle*/ -10.f * 0.017453292519943f);
-        data.m22 = 1.f;
-        data.tX = 0.f;
-        data.tY = 0.f;
+        data.m11 = 1;
+        data.m12 = 0;
+        data.m21 = (CGFloat)-tanf(/*italic_angle*/ -10.f * 0.017453292519943f);
+        data.m22 = 1;
+        data.tX = 0;
+        data.tY = 0;
         italic_transform = [NSAffineTransform transform];
         [italic_transform setTransformStruct:data];
         [font_transform appendTransform:italic_transform];
@@ -121,7 +121,7 @@ static NSFont *i_font_transform(NSFont *font, const CGFloat xscale, const CGFloa
     if (italic == YES)
     {
         /* The NSFontManager can apply the italic without affine */
-        NSFontTraitMask traits = 0;
+        NSFontTraitMask traits = (NSFontTraitMask)0;
         tfont = [font_manager convertFont:font toHaveTrait:NSItalicFontMask];
         traits = [font_manager traitsOfFont:tfont];
         if ((traits & NSItalicFontMask) == NSItalicFontMask)
@@ -214,7 +214,7 @@ OSFont *osfont_create(const char_t *family, const real32_t size, const real32_t 
     if (nsfont != nil)
     {
         BOOL with_italic = (style & ekFITALIC) == ekFITALIC;
-        if (with_italic || (xscale > 0 && fabsf(xscale - 1) > 0.01))
+        if (with_italic || (xscale > 0 && fabsf(xscale - 1) > 0.01f))
         {
             NSFontManager *manager = [NSFontManager sharedFontManager];
             nsfont = i_font_transform(nsfont, (CGFloat)xscale, (CGFloat)size, with_italic, manager);
@@ -256,8 +256,8 @@ font_family_t osfont_system(const char_t *family)
     if (i_SYSTEM_FONT_FAMILY == NULL)
     {
         Font *font = font_system(15, 0);
-        const char_t *family = font_family(font);
-        i_SYSTEM_FONT_FAMILY = str_c(family);
+        const char_t *fname = font_family(font);
+        i_SYSTEM_FONT_FAMILY = str_c(fname);
         font_destroy(&font);
     }
 
@@ -267,8 +267,8 @@ font_family_t osfont_system(const char_t *family)
     if (i_MONOSPACE_FONT_FAMILY == NULL)
     {
         Font *font = font_monospace(15, 0);
-        const char_t *family = font_family(font);
-        i_MONOSPACE_FONT_FAMILY = str_c(family);
+        const char_t *fname = font_family(font);
+        i_MONOSPACE_FONT_FAMILY = str_c(fname);
         font_destroy(&font);
     }
 
@@ -413,7 +413,7 @@ static ArrPt(String) *i_installed_families(const bool_t only_mono)
 
         if (only_mono == TRUE)
         {
-            NSFont *nsfont = [fontManager fontWithFamily:family traits:0 weight:5 size:20];
+            NSFont *nsfont = [fontManager fontWithFamily:family traits:(NSFontTraitMask)0 weight:5 size:20];
             add = [nsfont isFixedPitch];
         }
 

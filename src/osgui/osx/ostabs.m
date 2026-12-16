@@ -253,8 +253,6 @@ uint32_t ostabs_get_selected(const OSTabs *tabs)
 void ostabs_bounds(const OSTabs *tabs, const real32_t length, real32_t *width, real32_t *height)
 {
     OSXTabs *ltabs = cast(tabs, OSXTabs);
-    NSRect bounds = [ltabs bounds];
-    NSRect content = [ltabs contentRect];
     cassert_no_null(ltabs);
     cassert_no_null(width);
     cassert_no_null(height);

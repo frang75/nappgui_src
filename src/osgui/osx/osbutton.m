@@ -196,7 +196,7 @@ static void i_remove_tracking_areas(OSXButton *button)
     if (button_get_type(cell->flags) == ekBUTTON_FLATGLE)
     {
         NSTrackingArea *area = nil;
-        NSTrackingAreaOptions options = NSTrackingMouseEnteredAndExited | NSTrackingActiveAlways | NSTrackingInVisibleRect;
+        NSTrackingAreaOptions options = (NSTrackingAreaOptions)(NSTrackingMouseEnteredAndExited | NSTrackingActiveAlways | NSTrackingInVisibleRect);
         i_remove_tracking_areas(self);
         area = [[NSTrackingArea alloc] initWithRect:self.bounds options:options owner:self userInfo:nil];
         [self addTrackingArea:area];
@@ -601,18 +601,18 @@ static NSRect i_pushbutton_cell_frame(NSRect rect, const gui_size_t size)
     switch (size)
     {
     case ekGUI_SIZE_MINI:
-        rect.origin.y -= 0.f;
+        rect.origin.y -= 0;
         break;
     case ekGUI_SIZE_REGULAR:
-        rect.origin.x -= 5.f;
-        rect.origin.y -= 1.f;
-        rect.size.width += 10.f;
-        rect.size.height += 4.f;
+        rect.origin.x -= 5;
+        rect.origin.y -= 1;
+        rect.size.width += 10;
+        rect.size.height += 4;
         break;
     case ekGUI_SIZE_SMALL:
-        rect.origin.x -= 5.f;
-        rect.origin.y += 1.f;
-        rect.size.width += 10.f;
+        rect.origin.x -= 5;
+        rect.origin.y += 1;
+        rect.size.width += 10;
         break;
     default:
         break;
@@ -1221,7 +1221,6 @@ void osbutton_bounds(const OSButton *button, const char_t *text, const real32_t 
     {
         char_t tbuff[256];
         real32_t woff, hoff;
-        OSXButtonCell *cell = [lbutton cell];
         _osgui_key_equivalent_text(text, tbuff, sizeof(tbuff));
         font_extents(cell->attrs.font, tbuff, -1.f, width, height);
         font_extents(cell->attrs.font, "O", -1.f, &woff, &hoff);
@@ -1232,7 +1231,7 @@ void osbutton_bounds(const OSButton *button, const char_t *text, const real32_t 
         }
         else
         {
-            if (lbutton->hpadding < 2 * woff)
+            if ((real32_t)lbutton->hpadding < 2 * woff)
                 *width += 2 * woff;
             else
                 *width += (real32_t)lbutton->hpadding;
@@ -1282,7 +1281,6 @@ void osbutton_bounds(const OSButton *button, const char_t *text, const real32_t 
     case ekBUTTON_CHECK3:
     case ekBUTTON_RADIO:
     {
-        OSXButtonCell *cell = [lbutton cell];
 #if (defined MAC_OS_X_VERSION_10_7 && MAC_OS_X_VERSION_MIN_REQUIRED <= MAC_OS_X_VERSION_10_7) || (defined(MAC_OS_X_VERSION_10_14) && MAC_OS_X_VERSION_MIN_REQUIRED >= MAC_OS_X_VERSION_10_14)
         static const real32_t i_CHECK_TEXT_SEP = 6.f;
 #else
@@ -1313,7 +1311,6 @@ void osbutton_bounds(const OSButton *button, const char_t *text, const real32_t 
     case ekBUTTON_FLAT:
     case ekBUTTON_FLATGLE:
     {
-        OSXButtonCell *cell = [lbutton cell];
         _osbutton_flat_bounds(text, cell->attrs.font, refwidth, refheight, i_BUTTON_IMAGE_SEP, cell->imgpos, lbutton->hpadding, lbutton->vpadding, width, height);
         *width += 2;
         *height += 2;
