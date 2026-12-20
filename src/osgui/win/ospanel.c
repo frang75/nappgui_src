@@ -11,6 +11,7 @@
 /* Operating System native panel */
 
 #include "osgui_win.inl"
+#include "oslistener.inl"
 #include "ospanel_win.inl"
 #include "oscontrol_win.inl"
 #include "osbutton_win.inl"
@@ -365,13 +366,12 @@ static LRESULT CALLBACK i_WndProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lP
     }
 
     case WM_MOUSEWHEEL:
+    case WM_MOUSEHWHEEL:
         if (panel->scroll != NULL)
         {
-            gui_orient_t orient = (GET_KEYSTATE_WPARAM(wParam) & MK_SHIFT) ? ekGUI_HORIZONTAL : ekGUI_VERTICAL;
-            gui_scroll_t event = ekGUI_SCROLL_STEP_LEFT;
-            if (GET_WHEEL_DELTA_WPARAM(wParam) < 0)
-                event = ekGUI_SCROLL_STEP_RIGHT;
-            _osscrolls_event(panel->scroll, orient, event, TRUE);
+            real32_t dx = 0, dy = 0;
+            _oslistener_wheel_delta(cast(panel, OSControl), uMsg, wParam, lParam, panel->scroll, &dx, &dy);
+            _osscrolls_wheel(panel->scroll, dx, dy, TRUE);
         }
         break;
 

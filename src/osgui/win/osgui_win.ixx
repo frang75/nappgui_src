@@ -36,6 +36,14 @@
 #define USER_DEFAULT_SCREEN_DPI 96
 #endif
 
+#ifndef WM_MOUSEHWHEEL
+#define WM_MOUSEHWHEEL 0x020E
+#endif
+
+#ifndef SPI_GETWHEELSCROLLCHARS
+#define SPI_GETWHEELSCROLLCHARS 0x006C
+#endif
+
 typedef struct _view_listeners_t ViewListeners;
 typedef struct _osimgdata_t OSImgData;
 typedef struct _osimglist_t OSImgList;

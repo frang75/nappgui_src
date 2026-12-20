@@ -36,7 +36,11 @@ void _oslistener_mouse_dragged2(const NSView *view, NSEvent *theEvent, const gui
 
 void _oslistener_mouse_dragged(const NSView *view, NSEvent *theEvent, const gui_mouse_t button, const OSScrolls *scroll, ViewListeners *listeners);
 
-void _oslistener_scroll_whell(const NSView *view, NSEvent *theEvent, const OSScrolls *scroll, ViewListeners *listeners);
+bool_t _oslistener_classic_wheel(NSEvent *theEvent);
+
+void _oslistener_wheel_delta(NSEvent *theEvent, const bool_t hbar, real32_t *dx, real32_t *dy);
+
+void _oslistener_scroll_whell(const NSView *view, NSEvent *theEvent, const real32_t dx, const real32_t dy, const OSScrolls *scroll, ViewListeners *listeners);
 
 void _oslistener_key_down(const NSView *view, NSEvent *theEvent, ViewListeners *listeners);
 

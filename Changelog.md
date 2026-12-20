@@ -42,8 +42,9 @@
     - `EvText::nins`.
     - `EvText::back`.
 - `imageview_tooltip()`. [Commit](https://github.com/frang75/nappgui_src/commit/b5b5082a9f21dfe68f3ee7ccfe09a1887cb133bb).
-- `dateview_get_font()`. [Commit]().
-- `listbox_ins_elem()`. [Commit]().
+- `dateview_get_font()`. [Commit](https://github.com/frang75/nappgui_src/commit/1474332609f3bf49ee7f6769ca2a6997d82c40f0).
+- `listbox_ins_elem()`. [Commit](https://github.com/frang75/nappgui_src/commit/1474332609f3bf49ee7f6769ca2a6997d82c40f0).
+- Support for trackpads. [Doc](). [Commit]().
 
 ### Fixed
 
@@ -59,7 +60,9 @@
 - Buffer overflow in `unicode_convers()` with CJK font names in Win32. [Issue](https://github.com/frang75/nappgui_src/issues/309). [Commit](https://github.com/frang75/nappgui_src/commit/67d0b470085fc1222d83b26b332004d02b1ad199).
 - TableView without header draws an extra grid line at the top. [Issue](https://github.com/frang75/nappgui_src/issues/299). [Commit](https://github.com/frang75/nappgui_src/commit/f4c654cc4e9e3e29f3db6604d9ccb9779bd1cb84).
 - ListBox item text not centered with images after `listbox_font()`. [Issue](https://github.com/frang75/nappgui_src/issues/296). [Commit](https://github.com/frang75/nappgui_src/commit/f4c654cc4e9e3e29f3db6604d9ccb9779bd1cb84).
-- Hotkeys can pass the key press to the focused control. [Doc](https://www.nappgui.com/en/gui/window.html). [Commit]().
+- `window_hotkey()` can ignore the keystroke. [Commit](https://github.com/frang75/nappgui_src/commit/1474332609f3bf49ee7f6769ca2a6997d82c40f0).
+- Mouse wheel only scrolls in one direction on GTK3. [Issue](https://github.com/frang75/nappgui_src/issues/310). [Commit]().
+- Horizontal scrolling with trackpad and Magic Mouse. [Issue](https://github.com/frang75/nappgui_src/issues/99). [Commit]().
 
 ### Build System
 

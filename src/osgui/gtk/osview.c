@@ -14,7 +14,6 @@
 #include "osglobals_gtk.inl"
 #include "oscontrol_gtk.inl"
 #include "ospanel_gtk.inl"
-#include "osscroll_gtk.inl"
 #include "ossplit_gtk.inl"
 #include "osview_gtk.inl"
 #include "oswindow_gtk.inl"
@@ -23,6 +22,7 @@
 #include "../osgui.inl"
 #include "../osscrolls.inl"
 #include <draw2d/dctxh.h>
+#include <core/arrst.h>
 #include <core/event.h>
 #include <core/heap.h>
 #include <core/strings.h>
@@ -31,6 +31,10 @@
 
 #if !defined(__GTK3__)
 #error This file is only for GTK Toolkit
+#endif
+
+#if GTK_CHECK_VERSION(3, 20, 0)
+typedef struct _wsample_t WSample;
 #endif
 
 #if GTK_CHECK_VERSION(3, 16, 0)
@@ -42,6 +46,17 @@ typedef struct _osview_glhook_t
     FPtr_osview_gl_upgrade func_upgrade;
     void *view;
 } OSViewGLHook;
+
+#endif
+
+#if GTK_CHECK_VERSION(3, 20, 0)
+
+struct _wsample_t
+{
+    uint32_t time;
+    real32_t dx;
+    real32_t dy;
+};
 
 #endif
 
@@ -63,11 +78,32 @@ struct _osview_t
     Listener *OnResignFocus;
     Listener *OnAcceptFocus;
     Listener *OnOverlay;
+#if GTK_CHECK_VERSION(3, 20, 0)
+    ArrSt(WSample) *wsamples;
+#endif
+    real32_t wheel_x;
+    real32_t wheel_y;
+    real32_t inertia_vx;
+    real32_t inertia_vy;
+    bool_t inertia;
 #if GTK_CHECK_VERSION(3, 16, 0)
     OSViewGLHook glhook;
     GtkWidget *glarea;
 #endif
 };
+
+#if GTK_CHECK_VERSION(3, 20, 0)
+DeclSt(WSample);
+#endif
+
+/*---------------------------------------------------------------------------*/
+
+#if GTK_CHECK_VERSION(3, 20, 0)
+static const uint32_t i_INERTIA_WINDOW = 80;
+static const real32_t i_INERTIA_MIN_START = 10;
+#endif
+static const real32_t i_INERTIA_TAU = .35f;
+static const real32_t i_INERTIA_MIN_STOP = 1;
 
 /*---------------------------------------------------------------------------*/
 
@@ -255,6 +291,7 @@ static gboolean i_OnPressed(GtkWidget *widget, GdkEventButton *event, OSView *vi
     cassert_no_null(view);
     cassert_no_null(event);
     unref(widget);
+    view->inertia = FALSE;
     if (event->button == 1)
     {
         if (_oswindow_mouse_down(cast(view, OSControl)) == TRUE)
@@ -309,28 +346,122 @@ static gboolean i_OnRelease(GtkWidget *widget, GdkEventButton *event, OSView *vi
 
 static gboolean i_OnWheel(GtkWidget *widget, GdkEventScroll *event, OSView *view)
 {
+    cassert_no_null(event);
+    unref(widget);
+    _osview_scroll_wheel(view, event, (real32_t)event->x, (real32_t)event->y, FALSE);
+    return FALSE;
+}
+
+/*---------------------------------------------------------------------------*/
+
+static void i_wheel(OSView *view, const real32_t x, const real32_t y, const real32_t dx, const real32_t dy)
+{
     real32_t scroll_x = 0.f;
     real32_t scroll_y = 0.f;
     cassert_no_null(view);
-    cassert_no_null(event);
-    unref(widget);
 
     if (view->scroll != NULL)
     {
-        gui_orient_t orient = ekGUI_VERTICAL;
-        gui_scroll_t ev = _osscroll_wheel_event(event, &orient);
         _osscrolls_activity(view->scroll);
-        if (ev != ENUM_MAX(gui_scroll_t))
-        {
-            if (_osscrolls_event(view->scroll, orient, ev, FALSE) == TRUE)
-                gtk_widget_queue_draw(view->darea);
-        }
+        if (_osscrolls_wheel(view->scroll, dx, dy, FALSE) == TRUE)
+            gtk_widget_queue_draw(view->darea);
+        scroll_x = (real32_t)_osscrolls_x_pos(view->scroll);
+        scroll_y = (real32_t)_osscrolls_y_pos(view->scroll);
     }
 
-    scroll_x = view->scroll ? (real32_t)_osscrolls_x_pos(view->scroll) : 0;
-    scroll_y = view->scroll ? (real32_t)_osscrolls_y_pos(view->scroll) : 0;
-    _oslistener_scroll_whell(cast(view, OSControl), event, scroll_x, scroll_y, &view->listeners);
-    return FALSE;
+    _oslistener_scroll_whell(cast(view, OSControl), x, y, dx, dy, scroll_x, scroll_y, &view->listeners);
+}
+
+/*---------------------------------------------------------------------------*/
+
+#if GTK_CHECK_VERSION(3, 20, 0)
+
+static void i_wheel_sample(OSView *view, const uint32_t time, const real32_t dx, const real32_t dy)
+{
+    WSample *sample = NULL;
+    cassert_no_null(view);
+    while (arrst_size(view->wsamples, WSample) > 0)
+    {
+        const WSample *first = arrst_get_const(view->wsamples, 0, WSample);
+        if (time - first->time <= i_INERTIA_WINDOW)
+            break;
+        arrst_delete(view->wsamples, 0, NULL, WSample);
+    }
+
+    sample = arrst_new0(view->wsamples, WSample);
+    sample->time = time;
+    sample->dx = dx;
+    sample->dy = dy;
+}
+
+/*---------------------------------------------------------------------------*/
+
+static void i_inertia_start(OSView *view, const uint32_t time)
+{
+    real32_t sum_x = 0, sum_y = 0;
+    real32_t speed = 0;
+    cassert_no_null(view);
+    arrst_foreach_const(sample, view->wsamples, WSample)
+        if (time - sample->time <= i_INERTIA_WINDOW)
+        {
+            sum_x += sample->dx;
+            sum_y += sample->dy;
+        }
+    arrst_end()
+
+    arrst_clear(view->wsamples, NULL, WSample);
+    view->inertia_vx = sum_x * 1000.f / (real32_t)i_INERTIA_WINDOW;
+    view->inertia_vy = sum_y * 1000.f / (real32_t)i_INERTIA_WINDOW;
+    speed = bmath_sqrtf(view->inertia_vx * view->inertia_vx + view->inertia_vy * view->inertia_vy);
+    if (speed >= i_INERTIA_MIN_START)
+        view->inertia = TRUE;
+}
+
+#endif
+
+/*---------------------------------------------------------------------------*/
+
+static void i_inertia_step(OSView *view, const real32_t dt)
+{
+    real32_t dx = 0, dy = 0;
+    real32_t decay = 0;
+    real32_t speed = 0;
+    cassert_no_null(view);
+    cassert(view->inertia == TRUE);
+    dx = view->inertia_vx * dt;
+    dy = view->inertia_vy * dt;
+    decay = bmath_expf(-dt / i_INERTIA_TAU);
+    view->inertia_vx *= decay;
+    view->inertia_vy *= decay;
+    speed = bmath_sqrtf(view->inertia_vx * view->inertia_vx + view->inertia_vy * view->inertia_vy);
+    if (speed < i_INERTIA_MIN_STOP)
+        view->inertia = FALSE;
+    i_wheel(view, view->wheel_x, view->wheel_y, dx, dy);
+}
+
+/*---------------------------------------------------------------------------*/
+
+void _osview_scroll_wheel(OSView *view, GdkEventScroll *event, const real32_t x, const real32_t y, const bool_t hbar)
+{
+    real32_t dx = 0, dy = 0;
+    cassert_no_null(view);
+    cassert_no_null(event);
+    view->inertia = FALSE;
+    view->wheel_x = x;
+    view->wheel_y = y;
+    _oslistener_wheel_delta(event, hbar, &dx, &dy);
+
+#if GTK_CHECK_VERSION(3, 20, 0)
+    if (gdk_event_is_scroll_stop_event(cast_const(event, GdkEvent)) == TRUE)
+        i_inertia_start(view, event->time);
+    else if (_oslistener_classic_wheel(event) == FALSE)
+        i_wheel_sample(view, event->time, dx, dy);
+#endif
+
+    if (dx == 0 && dy == 0)
+        return;
+
+    i_wheel(view, x, y, dx, dy);
 }
 
 /*---------------------------------------------------------------------------*/
@@ -393,7 +524,7 @@ static void i_wire_dynamic_signals(GtkWidget *area, OSView *view)
     _oslistener_signal(area, view->listeners.OnExit != NULL, &view->listeners.leave_signal, GDK_LEAVE_NOTIFY_MASK, "leave-notify-event", G_CALLBACK(i_OnExit), (gpointer)view);
     _oslistener_signal(area, view->listeners.OnClick != NULL || view->listeners.OnDown != NULL, &view->listeners.pressed_signal, GDK_BUTTON_PRESS_MASK, "button-press-event", G_CALLBACK(i_OnPressed), (gpointer)view);
     _oslistener_signal(area, view->listeners.OnClick != NULL || view->listeners.OnUp != NULL, &view->listeners.release_signal, GDK_BUTTON_RELEASE_MASK, "button-release-event", G_CALLBACK(i_OnRelease), (gpointer)view);
-    _oslistener_signal(area, view->listeners.OnWheel != NULL, &view->listeners.wheel_signal, GDK_SCROLL_MASK, "scroll-event", G_CALLBACK(i_OnWheel), (gpointer)view);
+    _oslistener_signal(area, view->listeners.OnWheel != NULL, &view->listeners.wheel_signal, GDK_SCROLL_MASK | GDK_SMOOTH_SCROLL_MASK, "scroll-event", G_CALLBACK(i_OnWheel), (gpointer)view);
     _oslistener_signal(area, view->listeners.OnKeyDown != NULL, &view->listeners.keypressed_signal, 0, "key-press-event", G_CALLBACK(i_OnKeyPress), (gpointer)view);
     _oslistener_signal(area, view->listeners.OnKeyUp != NULL, &view->listeners.keyrelease_signal, 0, "key-release-event", G_CALLBACK(i_OnKeyRelease), (gpointer)view);
 }
@@ -508,6 +639,9 @@ OSView *osview_create(const uint32_t flags)
     view->listeners.button = ENUM_MAX(gui_mouse_t);
     view->listeners.is_enabled = TRUE;
     view->allow_tab = FALSE;
+#if GTK_CHECK_VERSION(3, 20, 0)
+    view->wsamples = arrst_create(WSample);
+#endif
     _oscontrol_init(&view->control, ekGUI_TYPE_CUSTOMVIEW, top, area, TRUE);
 
     if ((flags & ekVIEW_HSCROLL) || (flags & ekVIEW_VSCROLL))
@@ -546,6 +680,9 @@ void osview_destroy(OSView **view)
     if ((*view)->scroll != NULL)
         _osscrolls_destroy(&(*view)->scroll);
 
+#if GTK_CHECK_VERSION(3, 20, 0)
+    arrst_destroy(&(*view)->wsamples, NULL, WSample);
+#endif
     _oscontrol_destroy_css_provider(&(*view)->css_noborder);
     _oscontrol_destroy(*dcast(view, OSControl));
     heap_delete(view, OSView);
@@ -634,7 +771,7 @@ void osview_OnWheel(OSView *view, Listener *listener)
     cassert_no_null(view);
     listener_update(&view->listeners.OnWheel, listener);
     if (view->scroll == NULL)
-        _oslistener_signal(view->darea, listener != NULL, &view->listeners.wheel_signal, GDK_SCROLL_MASK, "scroll-event", G_CALLBACK(i_OnWheel), (gpointer)view);
+        _oslistener_signal(view->darea, listener != NULL, &view->listeners.wheel_signal, GDK_SCROLL_MASK | GDK_SMOOTH_SCROLL_MASK, "scroll-event", G_CALLBACK(i_OnWheel), (gpointer)view);
 }
 
 /*---------------------------------------------------------------------------*/
@@ -749,10 +886,18 @@ void osview_scroller_visible(OSView *view, const bool_t horizontal, const bool_t
 
 bool_t osview_scroll_transition(OSView *view, const real64_t prtime, const real64_t crtime)
 {
+    bool_t still_needed = FALSE;
     cassert_no_null(view);
-    if (view->scroll != NULL)
-        return _osscrolls_transition(view->scroll, prtime, crtime);
-    return FALSE;
+    if (view->inertia == TRUE)
+    {
+        i_inertia_step(view, (real32_t)(crtime - prtime));
+        still_needed = TRUE;
+    }
+
+    if (view->scroll != NULL && _osscrolls_transition(view->scroll, prtime, crtime) == TRUE)
+        still_needed = TRUE;
+
+    return still_needed;
 }
 
 /*---------------------------------------------------------------------------*/

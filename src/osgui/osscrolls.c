@@ -34,6 +34,8 @@ struct _osscrolls_t
     uint32_t content_height;
     uint32_t line_width;
     uint32_t line_height;
+    real32_t hacc;
+    real32_t vacc;
 };
 
 /*---------------------------------------------------------------------------*/
@@ -257,6 +259,64 @@ uint32_t _osscrolls_bar_reserve_height(OSScrolls *scroll)
 
 /*---------------------------------------------------------------------------*/
 
+static bool_t i_scroll_to(OSScrolls *scroll, OSScroll *sbar, const gui_orient_t orient, const gui_scroll_t event, const uint32_t curpos, const uint32_t newpos, const bool_t update_children)
+{
+    uint32_t pos = newpos;
+    cassert_no_null(scroll);
+
+    if (scroll->OnScroll != NULL)
+    {
+        EvScroll p;
+        real32_t r = (real32_t)pos;
+        gui_type_t type = _oscontrol_type(scroll->control);
+        p.orient = orient;
+        p.scroll = event;
+        p.cpos = (real32_t)curpos;
+
+        if (type == ekGUI_TYPE_PANEL)
+        {
+            listener_event(scroll->OnScroll, ekGUI_EVENT_SCROLL, cast(scroll->control, OSPanel), &p, &r, OSPanel, EvScroll, real32_t);
+        }
+        else
+        {
+            cassert(type == ekGUI_TYPE_CUSTOMVIEW);
+            listener_event(scroll->OnScroll, ekGUI_EVENT_SCROLL, cast(scroll->control, OSView), &p, &r, OSView, EvScroll, real32_t);
+        }
+
+        pos = (uint32_t)r;
+    }
+
+    if (curpos != pos)
+    {
+        _osscroll_set_pos(sbar, pos);
+        if (update_children == TRUE)
+        {
+            int32_t incr_x = 0;
+            int32_t incr_y = 0;
+
+            switch (orient)
+            {
+            case ekGUI_HORIZONTAL:
+                incr_x = (int32_t)curpos - (int32_t)pos;
+                break;
+            case ekGUI_VERTICAL:
+                incr_y = (int32_t)curpos - (int32_t)pos;
+                break;
+            default:
+                cassert_default(orient);
+            }
+
+            _osscroll_control_scroll(scroll->control, incr_x, incr_y);
+        }
+
+        return TRUE;
+    }
+
+    return FALSE;
+}
+
+/*---------------------------------------------------------------------------*/
+
 bool_t _osscrolls_event(OSScrolls *scroll, const gui_orient_t orient, const gui_scroll_t event, const bool_t update_children)
 {
     OSScroll *sbar = NULL;
@@ -266,6 +326,8 @@ bool_t _osscrolls_event(OSScrolls *scroll, const gui_orient_t orient, const gui_
 
     cassert_no_null(scroll);
     cassert_no_null(scroll->control);
+    scroll->hacc = 0;
+    scroll->vacc = 0;
 
     switch (orient)
     {
@@ -334,55 +396,93 @@ bool_t _osscrolls_event(OSScrolls *scroll, const gui_orient_t orient, const gui_
             cassert_default(event);
         }
 
-        if (scroll->OnScroll != NULL)
-        {
-            EvScroll p;
-            real32_t r = (real32_t)pos;
-            gui_type_t type = _oscontrol_type(scroll->control);
-            p.orient = orient;
-            p.scroll = event;
-            p.cpos = (real32_t)curpos;
-
-            if (type == ekGUI_TYPE_PANEL)
-            {
-                listener_event(scroll->OnScroll, ekGUI_EVENT_SCROLL, cast(scroll->control, OSPanel), &p, &r, OSPanel, EvScroll, real32_t);
-            }
-            else
-            {
-                cassert(type == ekGUI_TYPE_CUSTOMVIEW);
-                listener_event(scroll->OnScroll, ekGUI_EVENT_SCROLL, cast(scroll->control, OSView), &p, &r, OSView, EvScroll, real32_t);
-            }
-
-            pos = (uint32_t)r;
-        }
-
-        if (curpos != pos)
-        {
-            _osscroll_set_pos(sbar, pos);
-            if (update_children == TRUE)
-            {
-                int32_t incr_x = 0;
-                int32_t incr_y = 0;
-
-                switch (orient)
-                {
-                case ekGUI_HORIZONTAL:
-                    incr_x = (int32_t)curpos - (int32_t)pos;
-                    break;
-                case ekGUI_VERTICAL:
-                    incr_y = (int32_t)curpos - (int32_t)pos;
-                    break;
-                default:
-                    cassert_default(orient);
-                }
-
-                _osscroll_control_scroll(scroll->control, incr_x, incr_y);
-            }
-
-            return TRUE;
-        }
+        return i_scroll_to(scroll, sbar, orient, event, curpos, pos, update_children);
     }
 
+    return FALSE;
+}
+
+/*---------------------------------------------------------------------------*/
+
+static bool_t i_wheel(OSScrolls *scroll, const gui_orient_t orient, const real32_t delta, const bool_t update_children)
+{
+    OSScroll *sbar = NULL;
+    real32_t *acc = NULL;
+    uint32_t line = 0;
+    uint32_t max = 0;
+
+    cassert_no_null(scroll);
+
+    switch (orient)
+    {
+    case ekGUI_HORIZONTAL:
+        sbar = scroll->hscroll;
+        acc = &scroll->hacc;
+        line = scroll->line_width;
+        if (scroll->content_width > scroll->avail_width)
+            max = scroll->content_width - scroll->avail_width;
+        break;
+    case ekGUI_VERTICAL:
+        sbar = scroll->vscroll;
+        acc = &scroll->vacc;
+        line = scroll->line_height;
+        if (scroll->content_height > scroll->avail_height)
+            max = scroll->content_height - scroll->avail_height;
+        break;
+    default:
+        cassert_default(orient);
+    }
+
+    if (sbar != NULL && max > 0)
+    {
+        if (delta != 0)
+        {
+            uint32_t curpos = _osscroll_pos(sbar);
+            real32_t px = *acc - delta * (real32_t)line;
+            int32_t move = (int32_t)px;
+            int32_t pos = (int32_t)curpos + move;
+            *acc = px - (real32_t)move;
+
+            if (pos <= 0)
+            {
+                pos = 0;
+                *acc = 0;
+            }
+            else if (pos >= (int32_t)max)
+            {
+                pos = (int32_t)max;
+                *acc = 0;
+            }
+
+            return i_scroll_to(scroll, sbar, orient, ekGUI_SCROLL_THUMB, curpos, (uint32_t)pos, update_children);
+        }
+    }
+    else
+    {
+        *acc = 0;
+    }
+
+    return FALSE;
+}
+
+/*---------------------------------------------------------------------------*/
+
+bool_t _osscrolls_wheel(OSScrolls *scroll, const real32_t dx, const real32_t dy, const bool_t update_children)
+{
+    bool_t hmoved = i_wheel(scroll, ekGUI_HORIZONTAL, dx, update_children);
+    bool_t vmoved = i_wheel(scroll, ekGUI_VERTICAL, dy, update_children);
+    return (bool_t)(hmoved == TRUE || vmoved == TRUE);
+}
+
+/*---------------------------------------------------------------------------*/
+
+bool_t _osscrolls_over_hbar(const OSScrolls *scroll, const real32_t y)
+{
+    uint32_t height = 0;
+    cassert_no_null(scroll);
+    height = _osscrolls_bar_height(scroll, TRUE);
+    if (height > 0)
+        return (bool_t)(y >= (real32_t)(scroll->view_height - height));
     return FALSE;
 }
 
@@ -396,6 +496,8 @@ void _osscrolls_set(OSScrolls *scroll, const uint32_t x, const uint32_t y, const
     int32_t incr_y = 0;
 
     cassert_no_null(scroll);
+    scroll->hacc = 0;
+    scroll->vacc = 0;
 
     if (px != UINT32_MAX)
     {
@@ -572,6 +674,8 @@ void _osscrolls_content_size(OSScrolls *scroll, const uint32_t width, const uint
     scroll->content_height = height;
     scroll->line_width = line_width;
     scroll->line_height = line_height;
+    scroll->hacc = 0;
+    scroll->vacc = 0;
     i_update_bars(scroll);
 }
 

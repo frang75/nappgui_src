@@ -287,18 +287,20 @@ static LRESULT CALLBACK i_WndProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lP
     }
 
     case WM_MOUSEWHEEL:
+    case WM_MOUSEHWHEEL:
+    {
+        real32_t dx = 0, dy = 0;
+        _oslistener_wheel_delta(cast(view, OSControl), uMsg, wParam, lParam, view->scroll, &dx, &dy);
+
         if (view->scroll != NULL)
         {
-            gui_orient_t orient = (GET_KEYSTATE_WPARAM(wParam) & MK_SHIFT) ? ekGUI_HORIZONTAL : ekGUI_VERTICAL;
-            gui_scroll_t event = ekGUI_SCROLL_STEP_LEFT;
-            if (GET_WHEEL_DELTA_WPARAM(wParam) < 0)
-                event = ekGUI_SCROLL_STEP_RIGHT;
-            if (_osscrolls_event(view->scroll, orient, event, FALSE) == TRUE)
+            if (_osscrolls_wheel(view->scroll, dx, dy, FALSE) == TRUE)
                 InvalidateRect(view->control.hwnd, NULL, FALSE);
         }
 
-        _oslistener_whell(cast(view, OSControl), wParam, lParam, view->scroll, &view->listeners);
+        _oslistener_whell(cast(view, OSControl), lParam, dx, dy, view->scroll, &view->listeners);
         break;
+    }
 
     case WM_KEYDOWN:
     case WM_SYSKEYDOWN:

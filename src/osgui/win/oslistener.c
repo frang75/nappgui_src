@@ -242,7 +242,82 @@ void _oslistener_mouse_up(OSControl *sender, const gui_mouse_t button, const rea
 
 /*---------------------------------------------------------------------------*/
 
-void _oslistener_whell(OSControl *sender, WPARAM event_wParam, LPARAM event_lParam, const OSScrolls *scroll, ViewListeners *listeners)
+static void i_wheel_point(const OSControl *sender, LPARAM lParam, real32_t *x, real32_t *y)
+{
+    POINTS spoint;
+    POINT point;
+    BOOL ok;
+    real32_t scale = 0;
+    cassert_no_null(sender);
+    cassert_no_null(x);
+    cassert_no_null(y);
+    scale = _oswindow_scale(sender->window);
+    spoint = MAKEPOINTS(lParam);
+    point.x = spoint.x;
+    point.y = spoint.y;
+    ok = ScreenToClient(sender->hwnd, &point);
+    cassert_unref(ok == TRUE, ok);
+    *x = (real32_t)point.x / scale;
+    *y = (real32_t)point.y / scale;
+}
+
+/*---------------------------------------------------------------------------*/
+
+static real32_t i_wheel_system(const UINT param)
+{
+    UINT value = 3;
+    if (SystemParametersInfo(param, 0, &value, 0) == FALSE)
+        value = 3;
+    if (value == WHEEL_PAGESCROLL)
+        value = 3;
+    return (real32_t)value;
+}
+
+/*---------------------------------------------------------------------------*/
+
+void _oslistener_wheel_delta(const OSControl *sender, const UINT msg, WPARAM wParam, LPARAM lParam, const OSScrolls *scroll, real32_t *dx, real32_t *dy)
+{
+    int delta = GET_WHEEL_DELTA_WPARAM(wParam);
+    cassert_no_null(sender);
+    cassert_no_null(dx);
+    cassert_no_null(dy);
+    *dx = 0;
+    *dy = 0;
+
+    if (msg == WM_MOUSEWHEEL)
+    {
+        real32_t lines = i_wheel_system(SPI_GETWHEELSCROLLLINES);
+        bool_t horizontal = FALSE;
+        *dy = (real32_t)delta / (real32_t)WHEEL_DELTA * lines;
+
+        if ((GET_KEYSTATE_WPARAM(wParam) & MK_SHIFT) != 0)
+        {
+            horizontal = TRUE;
+        }
+        else if (delta % WHEEL_DELTA == 0 && scroll != NULL)
+        {
+            real32_t x, y;
+            i_wheel_point(sender, lParam, &x, &y);
+            horizontal = _osscrolls_over_hbar(scroll, y);
+        }
+
+        if (horizontal == TRUE)
+        {
+            *dx = *dy;
+            *dy = 0;
+        }
+    }
+    else
+    {
+        real32_t chars = i_wheel_system(SPI_GETWHEELSCROLLCHARS);
+        cassert(msg == WM_MOUSEHWHEEL);
+        *dx = -(real32_t)delta / (real32_t)WHEEL_DELTA * chars;
+    }
+}
+
+/*---------------------------------------------------------------------------*/
+
+void _oslistener_whell(OSControl *sender, LPARAM lParam, const real32_t dx, const real32_t dy, const OSScrolls *scroll, ViewListeners *listeners)
 {
     cassert_no_null(listeners);
     cassert_no_null(sender);
@@ -250,25 +325,20 @@ void _oslistener_whell(OSControl *sender, WPARAM event_wParam, LPARAM event_lPar
     {
         if (listeners->OnWheel != NULL)
         {
-            POINTS spoint;
-            POINT point;
-            BOOL ok;
             EvWheel params;
-            real32_t scale = _oswindow_scale(sender->window);
             real32_t px, py;
-            spoint = MAKEPOINTS(event_lParam);
-            point.x = spoint.x;
-            point.y = spoint.y;
-            ok = ScreenToClient(sender->hwnd, &point);
-            cassert_unref(ok == TRUE, ok);
-            px = (real32_t)point.x / scale;
-            py = (real32_t)point.y / scale;
-            params.x = px + (scroll ? (real32_t)_osscrolls_x_pos(scroll) : 0);
-            params.y = py + (scroll ? (real32_t)_osscrolls_y_pos(scroll) : 0);
+            i_wheel_point(sender, lParam, &px, &py);
+            params.x = px;
+            params.y = py;
+            if (scroll != NULL)
+            {
+                params.x += (real32_t)_osscrolls_x_pos(scroll);
+                params.y += (real32_t)_osscrolls_y_pos(scroll);
+            }
             params.lx = px;
             params.ly = py;
-            params.dx = 0;
-            params.dy = (real32_t)(GET_WHEEL_DELTA_WPARAM(event_wParam) / WHEEL_DELTA);
+            params.dx = dx;
+            params.dy = dy;
             params.dz = 0;
             listener_event(listeners->OnWheel, ekGUI_EVENT_WHEEL, sender, &params, NULL, OSControl, EvWheel, void);
         }

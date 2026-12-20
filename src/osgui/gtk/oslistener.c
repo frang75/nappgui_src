@@ -23,6 +23,10 @@
 
 /*---------------------------------------------------------------------------*/
 
+static const real32_t i_WHEEL_LINES = 3;
+
+/*---------------------------------------------------------------------------*/
+
 void _oslistener_init(ViewListeners *listeners)
 {
     cassert_no_null(listeners);
@@ -258,7 +262,61 @@ void _oslistener_mouse_up(OSControl *sender, GdkEventButton *event, const real32
 
 /*---------------------------------------------------------------------------*/
 
-void _oslistener_scroll_whell(OSControl *sender, GdkEventScroll *event, const real32_t scroll_x, const real32_t scroll_y, ViewListeners *listeners)
+bool_t _oslistener_classic_wheel(const GdkEventScroll *event)
+{
+    cassert_no_null(event);
+    if (event->direction != GDK_SCROLL_SMOOTH)
+        return TRUE;
+    if (event->delta_x != 0)
+        return FALSE;
+    return (bool_t)(event->delta_y == bmath_floord(event->delta_y));
+}
+
+/*---------------------------------------------------------------------------*/
+
+void _oslistener_wheel_delta(const GdkEventScroll *event, const bool_t hbar, real32_t *dx, real32_t *dy)
+{
+    cassert_no_null(event);
+    cassert_no_null(dx);
+    cassert_no_null(dy);
+    *dx = 0;
+    *dy = 0;
+
+    switch (event->direction)
+    {
+    case GDK_SCROLL_UP:
+        *dy = 1;
+        break;
+    case GDK_SCROLL_DOWN:
+        *dy = -1;
+        break;
+    case GDK_SCROLL_LEFT:
+        *dx = 1;
+        break;
+    case GDK_SCROLL_RIGHT:
+        *dx = -1;
+        break;
+    case GDK_SCROLL_SMOOTH:
+        *dx = -(real32_t)event->delta_x;
+        *dy = -(real32_t)event->delta_y;
+        break;
+    default:
+        cassert_default(event->direction);
+    }
+
+    *dx *= i_WHEEL_LINES;
+    *dy *= i_WHEEL_LINES;
+
+    if ((event->state & GDK_SHIFT_MASK) != 0 || (hbar == TRUE && _oslistener_classic_wheel(event) == TRUE))
+    {
+        *dx += *dy;
+        *dy = 0;
+    }
+}
+
+/*---------------------------------------------------------------------------*/
+
+void _oslistener_scroll_whell(OSControl *sender, const real32_t x, const real32_t y, const real32_t dx, const real32_t dy, const real32_t scroll_x, const real32_t scroll_y, ViewListeners *listeners)
 {
     cassert_no_null(listeners);
     cassert_no_null(sender);
@@ -267,12 +325,12 @@ void _oslistener_scroll_whell(OSControl *sender, GdkEventScroll *event, const re
         if (listeners->OnWheel != NULL)
         {
             EvWheel params;
-            params.lx = bmath_roundf((real32_t)event->x);
-            params.ly = bmath_roundf((real32_t)event->y);
+            params.lx = bmath_roundf(x);
+            params.ly = bmath_roundf(y);
             params.x = bmath_roundf(params.lx + scroll_x);
             params.y = bmath_roundf(params.ly + scroll_y);
-            params.dx = 0;
-            params.dy = event->direction == GDK_SCROLL_DOWN ? -1 : 1;
+            params.dx = dx;
+            params.dy = dy;
             params.dz = 0;
             listener_event(listeners->OnWheel, ekGUI_EVENT_WHEEL, sender, &params, NULL, OSControl, EvWheel, void);
         }

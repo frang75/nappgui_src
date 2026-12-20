@@ -30,7 +30,9 @@ void _oslistener_mouse_down(OSControl *sender, const gui_mouse_t button, const r
 
 void _oslistener_mouse_up(OSControl *sender, const gui_mouse_t button, const real32_t x, const real32_t y, const OSScrolls *scroll, ViewListeners *listeners);
 
-void _oslistener_whell(OSControl *sender, WPARAM event_wParam, LPARAM event_lParam, const OSScrolls *scroll, ViewListeners *listeners);
+void _oslistener_wheel_delta(const OSControl *sender, const UINT msg, WPARAM wParam, LPARAM lParam, const OSScrolls *scroll, real32_t *dx, real32_t *dy);
+
+void _oslistener_whell(OSControl *sender, LPARAM lParam, const real32_t dx, const real32_t dy, const OSScrolls *scroll, ViewListeners *listeners);
 
 bool_t _oslistener_key_down(OSControl *sender, WPARAM wParam, LPARAM lParam, ViewListeners *listeners);
 

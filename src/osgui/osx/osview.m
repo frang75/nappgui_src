@@ -12,7 +12,6 @@
 
 #include "osview_osx.inl"
 #include "oslistener.inl"
-#include "osscroll_osx.inl"
 #include "oscontrol_osx.inl"
 #include "ospanel_osx.inl"
 #include "oswindow_osx.inl"
@@ -255,39 +254,7 @@
 
 - (void)scrollWheel:(NSEvent *)theEvent
 {
-    if (self->scroll != nil)
-    {
-        gui_orient_t orient = ekGUI_VERTICAL;
-        CGFloat delta = [theEvent deltaY];
-
-        if ([theEvent deltaX] != 0)
-        {
-            orient = ekGUI_HORIZONTAL;
-            delta = [theEvent deltaX];
-        }
-        else if (delta != 0)
-        {
-            BOOL shift = NO;
-#if defined(MAC_OS_X_VERSION_10_12) && MAC_OS_X_VERSION_MIN_REQUIRED >= MAC_OS_X_VERSION_10_12
-            NSEventModifierFlags flgs = [theEvent modifierFlags];
-            shift = (flgs & NSEventModifierFlagShift) != 0;
-#else
-            NSUInteger flgs = [theEvent modifierFlags];
-            shift = (flgs & NSShiftKeyMask) != 0;
-#endif
-            if (shift == YES)
-                orient = ekGUI_HORIZONTAL;
-        }
-
-        {
-            gui_scroll_t ev = _osscroll_wheel_event(delta);
-            _osscrolls_activity(self->scroll);
-            if (ev != ENUM_MAX(gui_scroll_t))
-                _osview_scroll_event(self, orient, ev);
-        }
-    }
-
-    _oslistener_scroll_whell(self, theEvent, self->scroll, &self->listeners);
+    _osview_scroll_wheel(self, theEvent, FALSE);
 }
 
 /*---------------------------------------------------------------------------*/
@@ -917,6 +884,26 @@ void _osview_scroll_event(NSView *view, const gui_orient_t orient, const gui_scr
     cassert([view isKindOfClass:[OSXView class]]);
     if (_osscrolls_event(lview->scroll, orient, event, FALSE) == TRUE)
         [lview setNeedsDisplay:YES];
+}
+
+/*---------------------------------------------------------------------------*/
+
+void _osview_scroll_wheel(NSView *view, NSEvent *theEvent, const bool_t hbar)
+{
+    OSXView *lview = cast(view, OSXView);
+    real32_t dx = 0, dy = 0;
+    cassert_no_null(lview);
+    cassert([view isKindOfClass:[OSXView class]]);
+    _oslistener_wheel_delta(theEvent, hbar, &dx, &dy);
+
+    if (lview->scroll != NULL)
+    {
+        _osscrolls_activity(lview->scroll);
+        if (_osscrolls_wheel(lview->scroll, dx, dy, FALSE) == TRUE)
+            [lview setNeedsDisplay:YES];
+    }
+
+    _oslistener_scroll_whell(view, theEvent, dx, dy, lview->scroll, &lview->listeners);
 }
 
 /*---------------------------------------------------------------------------*/

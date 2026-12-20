@@ -42,6 +42,10 @@ uint32_t _osscrolls_bar_reserve_height(OSScrolls *scroll);
 
 bool_t _osscrolls_event(OSScrolls *scroll, const gui_orient_t orient, const gui_scroll_t event, const bool_t update_children);
 
+bool_t _osscrolls_wheel(OSScrolls *scroll, const real32_t dx, const real32_t dy, const bool_t update_children);
+
+bool_t _osscrolls_over_hbar(const OSScrolls *scroll, const real32_t y);
+
 void _osscrolls_set(OSScrolls *scroll, const uint32_t x, const uint32_t y, const bool_t update_children);
 
 void _osscrolls_content_size(OSScrolls *scroll, const uint32_t width, const uint32_t height, const uint32_t line_width, const uint32_t line_height);

@@ -10,7 +10,6 @@
 
 /* Operating System native scrollbar */
 
-#include "osscroll_osx.inl"
 #include "oscontrol_osx.inl"
 #include "osview_osx.inl"
 #include "../osscroll.inl"
@@ -225,18 +224,15 @@ static NSScrollerPart i_hit_pos(const OSXScroller *scroller, uint32_t pos, doubl
 - (void)scrollWheel:(NSEvent *)theEvent
 {
     NSView *parent = i_parent(self);
-    gui_scroll_t ev = _osscroll_wheel_event([theEvent deltaY]);
-    _osview_scrolls_activity(parent);
-    if (ev != ENUM_MAX(gui_scroll_t))
+
+    if (_osview_is(parent) == YES)
     {
-        if (_osview_is(parent) == YES)
-        {
-            _osview_scroll_event(parent, self->orient, ev);
-        }
-        else
-        {
-            cassert(FALSE);
-        }
+        bool_t hbar = (bool_t)(self->orient == ekGUI_HORIZONTAL);
+        _osview_scroll_wheel(parent, theEvent, hbar);
+    }
+    else
+    {
+        cassert(FALSE);
     }
 }
 
@@ -537,20 +533,4 @@ void _osscroll_control_scroll(OSControl *control, const int32_t incr_x, const in
     unref(incr_x);
     unref(incr_y);
     cassert(FALSE);
-}
-
-/*---------------------------------------------------------------------------*/
-
-gui_scroll_t _osscroll_wheel_event(const CGFloat delta)
-{
-    gui_scroll_t ev = ENUM_MAX(gui_scroll_t);
-    if (delta != 0)
-    {
-        if (delta > 0)
-            ev = ekGUI_SCROLL_STEP_LEFT;
-        else
-            ev = ekGUI_SCROLL_STEP_RIGHT;
-    }
-
-    return ev;
 }

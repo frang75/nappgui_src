@@ -18,6 +18,8 @@ NSView *_osview_focus_widget(NSView *view);
 
 void _osview_scroll_event(NSView *view, const gui_orient_t orient, const gui_scroll_t event);
 
+void _osview_scroll_wheel(NSView *view, NSEvent *theEvent, const bool_t hbar);
+
 void _osview_scrolls_activity(NSView *view);
 
 void _osview_scrolls_resync(NSView *view);

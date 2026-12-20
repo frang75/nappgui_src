@@ -37,6 +37,11 @@ struct _app_t
     bool_t noscroll;
     real32_t posx;
     real32_t posy;
+    uint32_t wheel_count;
+    real32_t wheel_dx;
+    real32_t wheel_dy;
+    real32_t wheel_sumx;
+    real32_t wheel_sumy;
     Layout *main_layout;
     Layout *middle_layout;
     Layout *control_layout;
@@ -52,10 +57,9 @@ struct _app_t
 static const uint32_t i_NUM_COLS = 2000;
 static const uint32_t i_NUM_ROWS = 2000;
 static const real32_t i_CELL_SIZE = 50;
-static const real32_t i_LINE_SIZE = 10;
-static const char_t *i_CELLS_INFO = "Draw cells: [%d, %d] x [%d, %d]";
+static const char_t *i_CELLS_INFO = "Draw cells: [%d, %d] x [%d, %d] pos: (%.0f, %.0f)";
 static const char_t *i_STATUS_TEXT = "Application status...";
-static const char_t *i_WHEEL_INFO = "Wheel dx: %.2f dy: %.2f";
+static const char_t *i_WHEEL_INFO = "Wheel n: %d d: (%.2f, %.2f) sum: (%.2f, %.2f)";
 
 /*---------------------------------------------------------------------------*/
 
@@ -85,7 +89,8 @@ static S2Df i_content(const App *app)
 static void i_content_size(App *app)
 {
     S2Df size = i_content(app);
-    view_content_size(app->scrollview, size, s2df(i_LINE_SIZE, i_LINE_SIZE));
+    real32_t line = i_CELL_SIZE + (real32_t)app->margin;
+    view_content_size(app->scrollview, size, s2df(line, line));
 }
 
 /*---------------------------------------------------------------------------*/
@@ -185,7 +190,7 @@ static void i_draw_clipped(App *app, DCtx *ctx, const real32_t x, const real32_t
 
     {
         char_t text[256];
-        bstd_sprintf(text, sizeof(text), i_CELLS_INFO, sti, stj, edi, edj);
+        bstd_sprintf(text, sizeof(text), i_CELLS_INFO, sti, stj, edi, edj, (real64_t)x, (real64_t)y);
         label_text(app->cells_label, text);
     }
 
@@ -436,18 +441,45 @@ static void i_OnKeyDown(App *app, Event *e)
 
 /*---------------------------------------------------------------------------*/
 
+static void i_wheel_info(App *app)
+{
+    char_t text[128];
+    bstd_sprintf(text, sizeof(text), i_WHEEL_INFO, app->wheel_count, (real64_t)app->wheel_dx, (real64_t)app->wheel_dy, (real64_t)app->wheel_sumx, (real64_t)app->wheel_sumy);
+    label_text(app->wheel_label, text);
+}
+
+/*---------------------------------------------------------------------------*/
+
 static void i_OnWheel(App *app, Event *e)
 {
     const EvWheel *p = event_params(e, EvWheel);
-    char_t text[128];
-    bstd_sprintf(text, sizeof(text), i_WHEEL_INFO, (real64_t)p->dx, (real64_t)p->dy);
-    label_text(app->wheel_label, text);
+    app->wheel_count += 1;
+    app->wheel_dx = p->dx;
+    app->wheel_dy = p->dy;
+    app->wheel_sumx += p->dx;
+    app->wheel_sumy += p->dy;
+    i_wheel_info(app);
 
     if (app->noscroll == TRUE)
     {
-        i_scroll_x(app, app->posx - p->dx * i_LINE_SIZE);
-        i_scroll_y(app, app->posy - p->dy * i_LINE_SIZE);
+        real32_t line = i_CELL_SIZE + (real32_t)app->margin;
+        i_scroll_x(app, app->posx - p->dx * line);
+        i_scroll_y(app, app->posy - p->dy * line);
     }
+}
+
+/*---------------------------------------------------------------------------*/
+
+static void i_OnWheelReset(App *app, Event *e)
+{
+    app->wheel_count = 0;
+    app->wheel_dx = 0;
+    app->wheel_dy = 0;
+    app->wheel_sumx = 0;
+    app->wheel_sumy = 0;
+    i_wheel_info(app);
+    window_focus(app->window, guicontrol(app->view));
+    unref(e);
 }
 
 /*---------------------------------------------------------------------------*/
@@ -495,6 +527,9 @@ static void i_OnDataChange(App *app, Event *e)
             app->sel_cell_x = app->col_id;
             app->sel_cell_y = app->row_id;
         }
+
+        if (evbind_modify(e, App, uint32_t, margin) == TRUE)
+            i_content_size(app);
 
         i_scroll_to_cell(app);
         view_update(app->view);
@@ -698,24 +733,30 @@ static Layout *i_control_layout(App *app)
 
 static Layout *i_info_layout(App *app)
 {
-    Layout *layout = layout_create(5, 1);
+    Layout *layout = layout_create(6, 1);
     Label *label1 = label_create();
     Label *label2 = label_create();
     Label *label3 = label_create();
     Progress *progress = progress_create();
+    Button *button = button_push();
     char_t text[256];
 
     label_align(label2, ekRIGHT);
+    button_text(button, "Reset");
+    button_tooltip(button, "Reset the wheel event counter and the accumulated deltas");
+    button_OnClick(button, listener(app, i_OnWheelReset, App));
 
     layout_label(layout, label1, 0, 0);
     layout_label(layout, label3, 2, 0);
-    layout_label(layout, label2, 4, 0);
+    layout_label(layout, label2, 5, 0);
     layout_progress(layout, progress, 1, 0);
+    layout_button(layout, button, 3, 0);
     layout_hmargin(layout, 0, 10);
     layout_hmargin(layout, 1, 10);
+    layout_hmargin(layout, 2, 5);
 
-    /* All the horizontal expansion will be done in empty column-cell(3) */
-    layout_hexpand(layout, 3);
+    /* All the horizontal expansion will be done in empty column-cell(4) */
+    layout_hexpand(layout, 4);
 
     /* Keep the labels for futher updates */
     app->status_label = label1;
@@ -723,13 +764,13 @@ static Layout *i_info_layout(App *app)
     app->wheel_label = label3;
 
     /* Text for labels dimensioning */
-    bstd_sprintf(text, sizeof(text), i_CELLS_INFO, 1000, 1000, 1000, 1000);
+    bstd_sprintf(text, sizeof(text), i_CELLS_INFO, 1000, 1000, 1000, 1000, 999999.0, 999999.0);
     label_size_text(app->cells_label, text);
     label_size_text(app->status_label, i_STATUS_TEXT);
     label_text(app->status_label, i_STATUS_TEXT);
-    bstd_sprintf(text, sizeof(text), i_WHEEL_INFO, -1000.0, -1000.0);
+    bstd_sprintf(text, sizeof(text), i_WHEEL_INFO, 99999, -100.0, -100.0, -9999.0, -9999.0);
     label_size_text(app->wheel_label, text);
-    bstd_sprintf(text, sizeof(text), i_WHEEL_INFO, 0.0, 0.0);
+    bstd_sprintf(text, sizeof(text), i_WHEEL_INFO, 0, 0.0, 0.0, 0.0, 0.0);
     label_text(app->wheel_label, text);
     app->info_layout = layout;
     app->progress = progress;
@@ -1117,6 +1158,11 @@ static App *i_create(void)
     app->noscroll = FALSE;
     app->posx = 0;
     app->posy = 0;
+    app->wheel_count = 0;
+    app->wheel_dx = 0;
+    app->wheel_dy = 0;
+    app->wheel_sumx = 0;
+    app->wheel_sumy = 0;
     app->focus = FALSE;
     panel = i_panel(app);
     app->window = window_create(ekWINDOW_STDRES);

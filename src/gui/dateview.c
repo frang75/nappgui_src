@@ -1042,16 +1042,15 @@ static void i_OnWheel(DData *data, Event *e)
     data->mouse_y = p->y;
     data->wheel += p->dy;
 
-    while (data->wheel >= 1)
+    if (data->wheel >= 1)
     {
-        weeks -= 1;
-        data->wheel -= 1;
+        weeks = -1;
+        data->wheel = 0;
     }
-
-    while (data->wheel <= -1)
+    else if (data->wheel <= -1)
     {
-        weeks += 1;
-        data->wheel += 1;
+        weeks = 1;
+        data->wheel = 0;
     }
 
     if (weeks != 0)

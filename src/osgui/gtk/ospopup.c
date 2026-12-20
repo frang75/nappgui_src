@@ -473,8 +473,9 @@ void ospopup_bounds(const OSPopUp *popup, const char_t *text, const real32_t ref
     if (popup->natural_width == UINT32_MAX && popup->control.filler.active == FALSE)
     {
         GtkRequisition natural;
-        gtk_widget_set_size_request(popup->control.widget, -1, -1);
-        gtk_widget_get_preferred_size(popup->control.widget, NULL, &natural);
+        gtk_widget_set_size_request(popup->button, -1, -1);
+        gtk_widget_set_size_request(popup->popup, -1, -1);
+        gtk_widget_get_preferred_size(popup->popup, NULL, &natural);
         cast(popup, OSPopUp)->natural_width = (uint32_t)natural.width;
         cast(popup, OSPopUp)->natural_height = (uint32_t)natural.height;
     }

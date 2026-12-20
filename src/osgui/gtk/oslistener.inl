@@ -32,7 +32,11 @@ void _oslistener_mouse_down(OSControl *sender, GdkEventButton *event, const real
 
 void _oslistener_mouse_up(OSControl *sender, GdkEventButton *event, const real32_t scroll_x, const real32_t scroll_y, ViewListeners *listeners);
 
-void _oslistener_scroll_whell(OSControl *sender, GdkEventScroll *event, const real32_t scroll_x, const real32_t scroll_y, ViewListeners *listeners);
+bool_t _oslistener_classic_wheel(const GdkEventScroll *event);
+
+void _oslistener_wheel_delta(const GdkEventScroll *event, const bool_t hbar, real32_t *dx, real32_t *dy);
+
+void _oslistener_scroll_whell(OSControl *sender, const real32_t x, const real32_t y, const real32_t dx, const real32_t dy, const real32_t scroll_x, const real32_t scroll_y, ViewListeners *listeners);
 
 bool_t _oslistener_key_down(OSControl *sender, GdkEventKey *event, ViewListeners *listeners);
 

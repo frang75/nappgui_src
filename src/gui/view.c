@@ -509,6 +509,8 @@ void view_OnWheel(View *view, Listener *listener)
     cassert_no_null(view);
     cassert_no_null(view->listeners);
     component_update_listener(view, &view->listeners->OnWheel, listener, i_OnWheel, view->component.context->func_view_OnWheel, View);
+    if (view->listeners->OnWheel != NULL)
+        i_ensure_scroll_transition(view);
 }
 
 /*---------------------------------------------------------------------------*/
@@ -1017,7 +1019,10 @@ View *_vctrl_create_imp(const uint32_t flags, const VCtrlTbl *tbl, void *data, c
         view->component.context->func_view_OnDrag(view->component.ositem, listener(view, i_OnCtrlDrag, View));
 
     if (tbl->OnWheel != NULL)
+    {
         view->component.context->func_view_OnWheel(view->component.ositem, listener(view, i_OnCtrlWheel, View));
+        i_ensure_scroll_transition(view);
+    }
 
     if (tbl->OnKeyDown != NULL)
         view->component.context->func_view_OnKeyDown(view->component.ositem, listener(view, i_OnCtrlKeyDown, View));
