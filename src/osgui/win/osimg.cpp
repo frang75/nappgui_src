@@ -182,7 +182,7 @@ void _osimg_draw(const Image *image, HDC hdc, const uint32_t frame_index, const 
         Gdiplus::ImageAttributes attr;
         Gdiplus::RectF rect((Gdiplus::REAL)x, (Gdiplus::REAL)y, (Gdiplus::REAL)width, (Gdiplus::REAL)height);
         attr.SetColorMatrix(&matrix, Gdiplus::ColorMatrixFlagsDefault, Gdiplus::ColorAdjustTypeBitmap);
-        graphics.DrawImage(bitmap, rect, (Gdiplus::REAL)0, (Gdiplus::REAL)0, (Gdiplus::REAL)width, (Gdiplus::REAL)height, Gdiplus::UnitPixel, &attr);
+        graphics.DrawImage(bitmap, rect, (Gdiplus::REAL)0, (Gdiplus::REAL)0, (Gdiplus::REAL)bitmap->GetWidth(), (Gdiplus::REAL)bitmap->GetHeight(), Gdiplus::UnitPixel, &attr);
     }
     else
     {

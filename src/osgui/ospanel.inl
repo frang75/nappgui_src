@@ -22,4 +22,6 @@ void _ospanel_scroll(OSPanel *panel, const int32_t x, const int32_t y);
 
 void _ospanel_scroll_frame(const OSPanel *panel, OSFrame *rect);
 
+void _ospanel_scroll_max(const OSPanel *panel, int32_t *x, int32_t *y);
+
 __END_C

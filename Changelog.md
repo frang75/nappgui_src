@@ -44,7 +44,8 @@
 - `imageview_tooltip()`. [Commit](https://github.com/frang75/nappgui_src/commit/b5b5082a9f21dfe68f3ee7ccfe09a1887cb133bb).
 - `dateview_get_font()`. [Commit](https://github.com/frang75/nappgui_src/commit/1474332609f3bf49ee7f6769ca2a6997d82c40f0).
 - `listbox_ins_elem()`. [Commit](https://github.com/frang75/nappgui_src/commit/1474332609f3bf49ee7f6769ca2a6997d82c40f0).
-- Support for trackpads. [Doc](). [Commit]().
+- Support for trackpads. [Doc](https://www.nappgui.com/en/gui/view.html#h5). [Commit](https://github.com/frang75/nappgui_src/commit/e6e7df24d7fb37125eadffda6d6cdf8df4aa37b9).
+- Text color per cell in TableView `EvTbCell::color`. [Commit]().
 
 ### Fixed
 
@@ -61,8 +62,9 @@
 - TableView without header draws an extra grid line at the top. [Issue](https://github.com/frang75/nappgui_src/issues/299). [Commit](https://github.com/frang75/nappgui_src/commit/f4c654cc4e9e3e29f3db6604d9ccb9779bd1cb84).
 - ListBox item text not centered with images after `listbox_font()`. [Issue](https://github.com/frang75/nappgui_src/issues/296). [Commit](https://github.com/frang75/nappgui_src/commit/f4c654cc4e9e3e29f3db6604d9ccb9779bd1cb84).
 - `window_hotkey()` can ignore the keystroke. [Commit](https://github.com/frang75/nappgui_src/commit/1474332609f3bf49ee7f6769ca2a6997d82c40f0).
-- Mouse wheel only scrolls in one direction on GTK3. [Issue](https://github.com/frang75/nappgui_src/issues/310). [Commit]().
-- Horizontal scrolling with trackpad and Magic Mouse. [Issue](https://github.com/frang75/nappgui_src/issues/99). [Commit]().
+- Mouse wheel only scrolls in one direction on GTK3. [Issue](https://github.com/frang75/nappgui_src/issues/310). [Commit](https://github.com/frang75/nappgui_src/commit/e6e7df24d7fb37125eadffda6d6cdf8df4aa37b9).
+- Horizontal scrolling with trackpad and Magic Mouse. [Issue](https://github.com/frang75/nappgui_src/issues/99). [Commit](https://github.com/frang75/nappgui_src/commit/e6e7df24d7fb37125eadffda6d6cdf8df4aa37b9).
+- Scroll-to-focus with **[Tab]** in nested scrolled panels. [Commit]().
 
 ### Build System
 

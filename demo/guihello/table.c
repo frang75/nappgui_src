@@ -152,7 +152,10 @@ static void i_OnTableData(AppData *data, Event *e)
 
         node = arrpt_get(children, p->ichild, TreeNode);
         info->node = node;
-        info->children = node->children != NULL ? (arrpt_size(node->children, TreeNode) > 0) : FALSE;
+        if (node->children != NULL)
+            info->children = (bool_t)(arrpt_size(node->children, TreeNode) > 0);
+        else
+            info->children = FALSE;
         info->expanded = node->expanded;
         break;
     }

@@ -183,7 +183,9 @@ static DWMGETWINDOWATTRIBUTE i_DwmGetWindowAttribute = NULL;
    disabled by the app with gui_dpi_aware(FALSE) before the first window is created */
 typedef BOOL(__stdcall *SETPROCESSDPIAWARENESSCONTEXT)(void *value);
 typedef HRESULT(__stdcall *SETPROCESSDPIAWARENESS)(int value);
+typedef BOOL(__stdcall *SETPROCESSDPIAWARE)(void);
 static SETPROCESSDPIAWARENESSCONTEXT i_SetProcessDpiAwarenessContext = NULL;
+static SETPROCESSDPIAWARE i_SetProcessDPIAware = NULL;
 static HMODULE i_SHCOREDLL = NULL;
 static SETPROCESSDPIAWARENESS i_SetProcessDpiAwareness = NULL;
 
@@ -454,13 +456,47 @@ LRESULT _osgui_ncpaint(HWND hwnd, const bool_t focused, const RECT *border, HBRU
 
 /*---------------------------------------------------------------------------*/
 
+static void i_physical_to_virtual(const HWND hwnd, RECT *rect)
+{
+    MONITORINFOEXW info;
+    DEVMODEW mode;
+    ZeroMemory(&info, sizeof(info));
+    ZeroMemory(&mode, sizeof(mode));
+    info.cbSize = sizeof(info);
+    mode.dmSize = sizeof(mode);
+    if (GetMonitorInfoW(MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST), (MONITORINFO *)&info) == 0)
+        return;
+
+    if (EnumDisplaySettingsW(info.szDevice, ENUM_CURRENT_SETTINGS, &mode) == 0)
+        return;
+
+    {
+        const RECT *mon = &info.rcMonitor;
+        int vwidth = (int)(mon->right - mon->left);
+        int pwidth = (int)mode.dmPelsWidth;
+        if (pwidth > 0 && pwidth != vwidth)
+        {
+            rect->left = mon->left + MulDiv((int)(rect->left - mode.dmPosition.x), vwidth, pwidth);
+            rect->right = mon->left + MulDiv((int)(rect->right - mode.dmPosition.x), vwidth, pwidth);
+            rect->top = mon->top + MulDiv((int)(rect->top - mode.dmPosition.y), vwidth, pwidth);
+            rect->bottom = mon->top + MulDiv((int)(rect->bottom - mode.dmPosition.y), vwidth, pwidth);
+        }
+    }
+}
+
+/*---------------------------------------------------------------------------*/
+
 void _osgui_frame_without_shadows(const HWND hwnd, RECT *rect)
 {
     if (i_DwmGetWindowAttribute != NULL)
     {
         HRESULT ok = i_DwmGetWindowAttribute(hwnd, DWMWA_EXTENDED_FRAME_BOUNDS, (PVOID)rect, sizeof(RECT));
         if (ok == S_OK)
+        {
+            if (_osgui_dpi_aware() == FALSE)
+                i_physical_to_virtual(hwnd, rect);
             return;
+        }
     }
 
     {
@@ -489,8 +525,8 @@ void _osgui_activate_dpi_awareness(void)
             activated = TRUE;
     }
 
-    if (activated == FALSE)
-        SetProcessDPIAware();
+    if (activated == FALSE && i_SetProcessDPIAware != NULL)
+        i_SetProcessDPIAware();
 }
 
 /*---------------------------------------------------------------------------*/
@@ -669,6 +705,7 @@ void _osgui_start_imp(void)
         if (user32_mod != NULL)
         {
             i_SetProcessDpiAwarenessContext = cast_func(GetProcAddress(user32_mod, "SetProcessDpiAwarenessContext"), SETPROCESSDPIAWARENESSCONTEXT);
+            i_SetProcessDPIAware = cast_func(GetProcAddress(user32_mod, "SetProcessDPIAware"), SETPROCESSDPIAWARE);
             i_GetDpiForWindow = cast_func(GetProcAddress(user32_mod, "GetDpiForWindow"), GETDPIFORWINDOW);
             i_GetSystemMetricsForDpi = cast_func(GetProcAddress(user32_mod, "GetSystemMetricsForDpi"), GETSYSTEMMETRICSFORDPI);
             i_AdjustWindowRectExForDpi = cast_func(GetProcAddress(user32_mod, "AdjustWindowRectExForDpi"), ADJUSTWINDOWRECTEXFORDPI);

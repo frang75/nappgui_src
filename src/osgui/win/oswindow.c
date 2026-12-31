@@ -245,8 +245,8 @@ static void i_moved(OSWindow *window)
         {
             RECT rect;
             _osgui_frame_without_shadows(window->control.hwnd, &rect);
-            p.x = (real32_t)(rect.left);
-            p.y = (real32_t)(rect.top);
+            p.x = (real32_t)rect.left / window->scale;
+            p.y = (real32_t)rect.top / window->scale;
         }
 
         listener_event(window->OnMoved, ekGUI_EVENT_WND_MOVED, window, &p, NULL, OSWindow, EvPos, void);

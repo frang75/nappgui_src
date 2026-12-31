@@ -28,6 +28,7 @@
 /*---------------------------------------------------------------------------*/
 
 static int32_t i_SCROLL_OFFSET = 10;
+static int32_t i_SCROLL_LIMIT = 50;
 
 /*---------------------------------------------------------------------------*/
 
@@ -213,11 +214,74 @@ void _ostabstop_list_add(OSTabStop *tabstop, OSControl *control)
 
 /*---------------------------------------------------------------------------*/
 
+static int32_t i_scroll_pos(const int32_t view_st, const int32_t view_ed, const int32_t control_st, const int32_t control_ed, const int32_t max)
+{
+    int32_t size = view_ed - view_st;
+    int32_t pos = INT32_MAX;
+    if (control_st <= i_SCROLL_LIMIT && control_ed <= size)
+        pos = 0;
+    else if (control_ed >= max + size - i_SCROLL_LIMIT && control_st >= max)
+        pos = max;
+    else if (view_st > control_st)
+        pos = control_st - i_SCROLL_OFFSET;
+    else if (view_ed < control_ed)
+        pos = (control_ed + i_SCROLL_OFFSET) - size;
+
+    if (pos < 0)
+        pos = 0;
+
+    return pos;
+}
+
+/*---------------------------------------------------------------------------*/
+
+static void i_scroll_to_control(const OSControl *control)
+{
+    OSControl *parent = _oscontrol_parent(control);
+    OSFrame crect;
+    _oscontrol_frame(control, &crect);
+    while (parent != NULL && _oscontrol_type(parent) != ekGUI_TYPE_WINDOW)
+    {
+        OSFrame prect;
+        int32_t offset_x = 0, offset_y = 0;
+
+        if (_oscontrol_type(parent) == ekGUI_TYPE_PANEL)
+        {
+            OSPanel *panel = cast(parent, OSPanel);
+            if (_ospanel_with_scroll(panel) == TRUE)
+            {
+                int32_t scroll_x, scroll_y, max_x, max_y;
+                _ospanel_scroll_frame(panel, &prect);
+                _ospanel_scroll_max(panel, &max_x, &max_y);
+                scroll_x = i_scroll_pos(prect.left, prect.right, crect.left, crect.right, max_x);
+                scroll_y = i_scroll_pos(prect.top, prect.bottom, crect.top, crect.bottom, max_y);
+                if (scroll_x != INT32_MAX || scroll_y != INT32_MAX)
+                {
+                    _ospanel_scroll(panel, scroll_x, scroll_y);
+                    _ospanel_scroll_frame(panel, &prect);
+                }
+
+                offset_x = prect.left;
+                offset_y = prect.top;
+            }
+        }
+
+        _oscontrol_frame(parent, &prect);
+        offset_x = prect.left - offset_x;
+        offset_y = prect.top - offset_y;
+        crect.left += offset_x;
+        crect.right += offset_x;
+        crect.top += offset_y;
+        crect.bottom += offset_y;
+        parent = _oscontrol_parent(parent);
+    }
+}
+
+/*---------------------------------------------------------------------------*/
+
 static void i_set_focus(OSTabStop *tabstop, OSControl *control)
 {
     OSWidget *widget = _oscontrol_focus_widget(control);
-    OSControl *parent = _oscontrol_parent(control);
-    gui_type_t ptype = _oscontrol_type(parent);
     uint32_t tabindex = UINT32_MAX;
     cassert_no_null(tabstop);
     cassert(arrpt_find(tabstop->controls, control, OSControl) != UINT32_MAX);
@@ -232,32 +296,6 @@ static void i_set_focus(OSTabStop *tabstop, OSControl *control)
     tabindex = arrpt_find(tabstop->tablist, control, OSControl);
     if (tabindex != UINT32_MAX)
         tabstop->tabindex = tabindex;
-
-    /* Automatic panel scrolling if focused control is not completely visible */
-    if (ptype == ekGUI_TYPE_PANEL)
-    {
-        OSPanel *panel = cast(parent, OSPanel);
-        if (_ospanel_with_scroll(panel) == TRUE)
-        {
-            OSFrame prect, crect;
-            int32_t scroll_x = INT32_MAX, scroll_y = INT32_MAX;
-            _ospanel_scroll_frame(panel, &prect);
-            _oscontrol_frame(control, &crect);
-
-            if (prect.left > crect.left)
-                scroll_x = (crect.left - i_SCROLL_OFFSET);
-            else if (prect.right < crect.right)
-                scroll_x = (crect.right + i_SCROLL_OFFSET) - (prect.right - prect.left);
-
-            if (prect.top > crect.top)
-                scroll_y = (crect.top - i_SCROLL_OFFSET);
-            else if (prect.bottom < crect.bottom)
-                scroll_y = (crect.bottom + i_SCROLL_OFFSET) - (prect.bottom - prect.top);
-
-            if (scroll_x != INT32_MAX || scroll_y != INT32_MAX)
-                _ospanel_scroll(panel, scroll_x, scroll_y);
-        }
-    }
 }
 
 /*---------------------------------------------------------------------------*/
@@ -403,6 +441,9 @@ static gui_focus_t i_try_change_focus(OSTabStop *tabstop, OSControl *control, co
                 if (i_accept_focus(tabstop, next_control) == TRUE)
                 {
                     i_set_focus(tabstop, next_control);
+
+                    if (motion != ekGUI_TAB_CLICK)
+                        i_scroll_to_control(next_control);
 
                     if (focus != next_control)
                     {

@@ -24,6 +24,7 @@
 #include <core/strings.h>
 #include <sewer/cassert.h>
 #include <sewer/ptr.h>
+#include <sewer/types.h>
 
 struct _panel_t
 {
@@ -557,6 +558,7 @@ void _panel_expand(Panel *panel, const uint32_t di, const real32_t current_size,
     real32_t reqsize = 0;
     real32_t laysize = 0;
     real32_t margin = 0;
+    real32_t shrink_margin = 0;
     cassert_no_null(panel);
     cassert_no_null(final_size);
     cassert(panel->active_layout == panel->visible_layout);
@@ -566,7 +568,9 @@ void _panel_expand(Panel *panel, const uint32_t di, const real32_t current_size,
     {
         cursize = panel->natural_size.width;
 
-        if ((panel->flags & ekPANEL_VSHRINK) == 0)
+        if (panel->flags & ekPANEL_VSHRINK)
+            shrink_margin = panel->scroll_margin.width;
+        else
             margin = panel->scroll_margin.width;
 
         if (panel->control_size.width > 0)
@@ -588,7 +592,9 @@ void _panel_expand(Panel *panel, const uint32_t di, const real32_t current_size,
         cassert(di == 1);
         cursize = panel->natural_size.height;
 
-        if ((panel->flags & ekPANEL_HSHRINK) == 0)
+        if (panel->flags & ekPANEL_HSHRINK)
+            shrink_margin = panel->scroll_margin.height;
+        else
             margin = panel->scroll_margin.height;
 
         if (panel->control_size.height > 0)
@@ -603,6 +609,14 @@ void _panel_expand(Panel *panel, const uint32_t di, const real32_t current_size,
             cassert(required_size >= margin);
             reqsize = required_size - margin;
         }
+    }
+
+    if (shrink_margin > 0)
+    {
+        real32_t shrink_size = max_r32(reqsize - shrink_margin, 0);
+        real32_t minsize = 0;
+        _layout_expand(layout, di, cursize, shrink_size, &minsize);
+        reqsize = max_r32(reqsize, minsize + shrink_margin);
     }
 
     _layout_expand(layout, di, cursize, reqsize, &laysize);

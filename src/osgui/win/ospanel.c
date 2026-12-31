@@ -199,7 +199,7 @@ static void i_area(HWND hwnd, HDC hdc, Area *area, const OSWindow *window)
                     LONG ptx = (LONG)bmath_roundf(tx * scale);
                     LONG pty = (LONG)bmath_roundf(ty * scale);
                     LONG pmwidth = (LONG)bmath_roundf(mwidth * scale);
-                    _osdrawctrl_gdi_text(hdc, theme, tc(area->text), ptx, pty, ekLEFT, ekELLIPEND, pmwidth, UINT32_MAX, ekCTRL_STATE_NORMAL);
+                    _osdrawctrl_gdi_text(hdc, theme, tc(area->text), ptx, pty, ekLEFT, ekELLIPEND, pmwidth, kCOLOR_DEFAULT, ekCTRL_STATE_NORMAL);
                 }
 
                 font_destroy(&font);
@@ -872,7 +872,15 @@ void _ospanel_scroll(OSPanel *panel, const int32_t x, const int32_t y)
 {
     cassert_no_null(panel);
     if (panel->scroll != NULL)
-        _osscrolls_set(panel->scroll, (uint32_t)x, (uint32_t)y, TRUE);
+    {
+        uint32_t px = UINT32_MAX;
+        uint32_t py = UINT32_MAX;
+        if (x != INT32_MAX)
+            px = (uint32_t)x;
+        if (y != INT32_MAX)
+            py = (uint32_t)y;
+        _osscrolls_set(panel->scroll, px, py, TRUE);
+    }
 }
 
 /*---------------------------------------------------------------------------*/
@@ -887,4 +895,17 @@ void _ospanel_scroll_frame(const OSPanel *panel, OSFrame *rect)
     rect->top = (int32_t)y;
     rect->right = (int32_t)(x + w);
     rect->bottom = (int32_t)(y + h);
+}
+
+/*---------------------------------------------------------------------------*/
+
+void _ospanel_scroll_max(const OSPanel *panel, int32_t *x, int32_t *y)
+{
+    uint32_t max_x, max_y;
+    cassert_no_null(panel);
+    cassert_no_null(x);
+    cassert_no_null(y);
+    _osscrolls_max(panel->scroll, &max_x, &max_y);
+    *x = (int32_t)max_x;
+    *y = (int32_t)max_y;
 }

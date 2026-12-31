@@ -184,7 +184,7 @@ static void i_request(OSHttp *http, const WCHAR *verb, const char_t *path, const
     {
         DWORD opt = INTERNET_SUPPRESS_COOKIE_PERSIST_RESET;
         BOOL ok = InternetSetOption(http->hInternet, INTERNET_OPTION_SUPPRESS_BEHAVIOR, &opt, sizeof(DWORD));
-        cassert_unref(ok == TRUE, ok);
+        cassert_unref(ok == TRUE || GetLastError() == ERROR_INVALID_PARAMETER, ok);
         break;
     }
 

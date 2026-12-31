@@ -21,6 +21,7 @@
 #include "../osbutton.h"
 #include "../osbutton.inl"
 #include "../osgui.inl"
+#include <draw2d/color.h>
 #include <draw2d/font.h>
 #include <draw2d/image.h>
 #include <core/event.h>
@@ -203,7 +204,14 @@ static void i_draw_flat_button(OSButton *button, const Image *image)
         if (button->twidth > 0.f)
         {
             HGDIOBJ old_font = SelectObject(memHdc, (HFONT)font_native_dpi(button->font, dpi));
-            COLORREF color = GetSysColor(enabled ? COLOR_BTNTEXT : COLOR_GRAYTEXT);
+            COLORREF syscolor = 0;
+            color_t color = kCOLOR_DEFAULT;
+            if (enabled)
+                syscolor = GetSysColor(COLOR_BTNTEXT);
+            else
+                syscolor = GetSysColor(COLOR_GRAYTEXT);
+
+            color = color_rgb(GetRValue(syscolor), GetGValue(syscolor), GetBValue(syscolor));
             SetBkMode(memHdc, TRANSPARENT);
             _osdrawctrl_gdi_text(memHdc, NULL, tc(button->text), (int32_t)bmath_roundf(tx), (int32_t)bmath_roundf(ty), ekLEFT, ekELLIPEND, -1, color, ekCTRL_STATE_NORMAL);
             SelectObject(memHdc, old_font);

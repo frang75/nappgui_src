@@ -380,6 +380,7 @@ void _dctx_gradient_transform(DCtx *ctx)
         inv.SetElements(m[0], m[1], m[2], m[3], m[4], m[5]);
         inv.Invert();
         ctx->lbrush->SetTransform(&inv);
+        ctx->lbrush->ScaleTransform((Gdiplus::REAL)ctx->scale, (Gdiplus::REAL)ctx->scale);
         ctx->lbrush->MultiplyTransform(ctx->gradient_matrix);
 
         if (ctx->gradient_wrap == Gdiplus::WrapModeClamp)

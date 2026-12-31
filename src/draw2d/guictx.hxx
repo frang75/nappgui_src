@@ -1147,6 +1147,7 @@ struct _evtbcell_t
     const char_t *text;
     const Image *icon;
     align_t align;
+    color_t color;
 };
 
 struct _evtbnode_t

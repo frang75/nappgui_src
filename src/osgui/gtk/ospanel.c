@@ -610,3 +610,28 @@ void _ospanel_scroll_frame(const OSPanel *panel, OSFrame *rect)
     rect->right = rect->left + (int32_t)w;
     rect->bottom = rect->top + (int32_t)h;
 }
+
+/*---------------------------------------------------------------------------*/
+
+static int32_t i_adjust_max(GtkAdjustment *adjust)
+{
+    if (adjust != NULL)
+    {
+        gdouble max = gtk_adjustment_get_upper(adjust) - gtk_adjustment_get_page_size(adjust);
+        if (max > 0)
+            return (int32_t)max;
+    }
+
+    return 0;
+}
+
+/*---------------------------------------------------------------------------*/
+
+void _ospanel_scroll_max(const OSPanel *panel, int32_t *x, int32_t *y)
+{
+    cassert_no_null(panel);
+    cassert_no_null(x);
+    cassert_no_null(y);
+    *x = i_adjust_max(panel->hadjust);
+    *y = i_adjust_max(panel->vadjust);
+}

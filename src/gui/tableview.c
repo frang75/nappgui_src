@@ -246,6 +246,7 @@ static void i_cell_data(TableView *view, const TData *data, const uint32_t col_i
     cell->text = i_EMPTY_TEXT;
     cell->icon = NULL;
     cell->align = col->dalign;
+    cell->color = kCOLOR_DEFAULT;
 
     if (data->OnData != NULL)
     {
@@ -324,7 +325,7 @@ static void i_draw_cell(const EvTbCell *cell, DCtx *ctx, const Column *col, cons
                 }
 
                 draw_text_halign(ctx, cell->align);
-                draw_text_color(ctx, kCOLOR_DEFAULT);
+                draw_text_color(ctx, cell->color);
                 drawctrl_text(ctx, cell->text, (int32_t)xpos, (int32_t)(y + col->ytext), state);
             }
         }

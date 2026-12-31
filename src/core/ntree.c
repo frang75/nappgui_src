@@ -434,7 +434,7 @@ void ntree_write(Stream *stream, const NTree *tree, FPtr_write func_write)
 {
     cassert_no_null(tree);
     cassert_no_nullf(func_write);
-    stm_write_bool(stream, tree->root != NULL);
+    stm_write_bool(stream, (bool_t)(tree->root != NULL));
     if (tree->root != NULL)
         i_write_node(stream, tree->root, func_write, NULL, NULL);
 }
@@ -445,7 +445,7 @@ void ntree_write_ex(Stream *stream, const NTree *tree, FPtr_write_ex func_write,
 {
     cassert_no_null(tree);
     cassert_no_nullf(func_write);
-    stm_write_bool(stream, tree->root != NULL);
+    stm_write_bool(stream, (bool_t)(tree->root != NULL));
     if (tree->root != NULL)
         i_write_node(stream, tree->root, NULL, func_write, data);
 }
@@ -456,7 +456,7 @@ void ntree_write_ptr(Stream *stream, const NTree *tree, FPtr_write func_write)
 {
     cassert_no_null(tree);
     cassert_no_nullf(func_write);
-    stm_write_bool(stream, tree->root != NULL);
+    stm_write_bool(stream, (bool_t)(tree->root != NULL));
     if (tree->root != NULL)
         i_write_node_ptr(stream, tree->root, func_write, NULL, NULL);
 }
@@ -467,7 +467,7 @@ void ntree_write_ptr_ex(Stream *stream, const NTree *tree, FPtr_write_ex func_wr
 {
     cassert_no_null(tree);
     cassert_no_nullf(func_write);
-    stm_write_bool(stream, tree->root != NULL);
+    stm_write_bool(stream, (bool_t)(tree->root != NULL));
     if (tree->root != NULL)
         i_write_node_ptr(stream, tree->root, NULL, func_write, data);
 }

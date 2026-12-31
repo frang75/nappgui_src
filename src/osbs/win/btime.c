@@ -22,6 +22,10 @@
 #include <Windows.h>
 #include <sewer/warn.hxx>
 
+#ifndef LOCALE_SSHORTESTDAYNAME1
+#define LOCALE_SSHORTESTDAYNAME1 0x00000060
+#endif
+
 #define EPOCHFILETIME (116444736000000000LL)
 
 /*---------------------------------------------------------------------------*/
